@@ -2872,6 +2872,21 @@ body.modal-open { overflow: hidden; }
                 <button type="button" class="btn btn-primary" onclick="App.saveCompany()">Salvar Dados da Empresa</button>
               </div>
 
+              <div class="admin-only" style="margin-top: 28px; border-top: 1px solid #e2e8f0; padding-top: 20px;">
+                <h4 style="font-size: 1rem; margin-bottom: 6px;">Numeração das OS</h4>
+                <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">O número só sobe, mesmo se as OS forem apagadas. Em cada ano novo recomeça do 001.</p>
+                <div style="display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap;">
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" for="os-seq-next">Próximo número de OS</label>
+                    <div style="display: flex; align-items: center; gap: 6px;">
+                      <span id="os-seq-prefix" style="font-family: var(--font-mono); font-weight: 700;">OS-2026-</span>
+                      <input type="number" min="1" max="999999" step="1" inputmode="numeric" id="os-seq-next" class="form-control" style="width: 120px; font-family: var(--font-mono); font-weight: 700;">
+                    </div>
+                  </div>
+                  <button type="button" class="btn btn-outline" onclick="App.saveOsSeq()">Salvar numeração</button>
+                </div>
+              </div>
+
               <div class="admin-only" style="margin-top: 32px; border-top: 1px solid #e2e8f0; padding-top: 20px;">
                 <h4 style="font-size: 1rem; margin-bottom: 12px;">Segurança de Dados & Backup</h4>
                 <div style="display: flex; gap: 12px; flex-wrap: wrap;">
@@ -3666,6 +3681,11 @@ const Storage = {
 
   applySnapshot(snap, keepData) {
     this.data.users = snap.users || [];
+    // contador de OS do servidor (maior número já usado por ano; não volta quando OS são apagadas)
+    const seq = snap.osSeq || {};
+    this.osSeq = this.osSeq || {};
+    Object.keys(seq).forEach(y => { this.osSeq[y] = keepData ? Math.max(this.osSeq[y] || 0, seq[y]) : seq[y]; });
+    if (!keepData) Object.keys(this.osSeq).forEach(y => { if (!(y in seq)) delete this.osSeq[y]; });
     Auth.me = snap.user;
     this.rev = snap.rev;
     if (keepData) return;
@@ -4365,7 +4385,8 @@ const OS = {
     const currentYear = new Date().getFullYear();
     const prefix = `OS-${currentYear}-`;
     
-    let maxNum = 0;
+    // começa do maior número já usado no ano (guardado no servidor), mesmo que as OS tenham sido apagadas
+    let maxNum = (Storage.osSeq && Storage.osSeq[currentYear]) || 0;
     orders.forEach(o => {
       if (o.osNumber && o.osNumber.startsWith(prefix)) {
         const numPart = parseInt(o.osNumber.replace(prefix, ''), 10);
@@ -4418,6 +4439,8 @@ const OS = {
     }
 
     Storage.set('orders', orders);
+    const mSeq = /^OS-(\d{4})-(\d{1,6})$/.exec(String(osData.osNumber || ''));
+    if (mSeq) { Storage.osSeq = Storage.osSeq || {}; Storage.osSeq[mSeq[1]] = Math.max(Storage.osSeq[mSeq[1]] || 0, parseInt(mSeq[2], 10)); }
 
     // Movimentação automática de estoque da tinta (Item 6)
     let usage = null;
@@ -5206,6 +5229,12 @@ const App = {
       const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
       setVal('company-name', co.name); setVal('company-subtitle', co.subtitle); setVal('company-address', co.address);
       setVal('company-wa-template', co.whatsappTemplate || this.DEFAULT_WA_TEMPLATE);
+    }
+    const seqIn = document.getElementById('os-seq-next');
+    if (seqIn && document.activeElement !== seqIn) {
+      const nx = OS.generateNextNumber();
+      document.getElementById('os-seq-prefix').textContent = nx.replace(/\d+$/, '');
+      seqIn.value = parseInt(nx.replace(/^.*-/, ''), 10);
     }
 
     listEl.innerHTML = `
@@ -6207,6 +6236,24 @@ const App = {
     this.closeModal('modal-whatsapp');
     window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
     this.renderCurrentView();
+  },
+
+  async saveOsSeq() {
+    if (!Auth.checkAdminPermission('Mudar a numeração das OS')) return;
+    const year = new Date().getFullYear();
+    const next = parseInt(document.getElementById('os-seq-next').value, 10);
+    if (!(next >= 1 && next <= 999999)) { this.showToast('Digite um número de 1 a 999999.', 'danger'); return; }
+    const used = OS.getAll().map(o => /^OS-(\d{4})-(\d{1,6})$/.exec(String(o.osNumber || ''))).filter(m => m && +m[1] === year).map(m => parseInt(m[2], 10));
+    const maxUsed = used.length ? Math.max(...used) : 0;
+    if (next <= maxUsed) { this.showToast(`Já existe a OS-${year}-${String(maxUsed).padStart(3, '0')}. O próximo número precisa ser maior que ${maxUsed}.`, 'danger'); return; }
+    try {
+      const r = await Storage.api('/api/data', 'POST', { action: 'os_seq', year, next });
+      Storage.osSeq = r.osSeq || {};
+      this.renderConfig();
+      this.showToast(`Próxima OS: ${OS.generateNextNumber()}.`, 'success');
+    } catch (e) {
+      this.showToast(e.message || 'Erro ao salvar a numeração.', 'danger');
+    }
   },
 
   saveCompany() {

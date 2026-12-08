@@ -21,6 +21,7 @@ Sistema web para gestão operacional de pintura eletrostática a pó, controle d
 - **Repintura:** na ficha da OS (e no formulário completo) há o bloco **3. Repintura**. Marque "Houve repintura", pese a retirada e a sobra e escreva um motivo curto. Pode lançar até **2 repinturas**, sempre da mesma tinta da OS. O estoque baixa o **consumo total** (pintura + repintura); no histórico do estoque a repintura aparece em linha própria. O cartão da OS mostra o selo **Repintura**.
 - **Folha da OS (A4):** nova tabela de repintura (retirada, sobra, consumo, motivo) com linhas em branco para escrever à mão. Continua em **1 página**.
 - **Painel:** saiu a faixa de estoque baixo (celular e computador). O aviso continua no selo do botão **Tintas**, no quadro **Estoque de tintas** e no topo das outras telas.
+- **Numeração das OS:** o número só sobe, mesmo que as OS sejam apagadas (o servidor guarda o maior número usado no ano). Em cada ano novo recomeça do 001. O ADM pode acertar o próximo número em **Usuários & Sistema → Numeração das OS**.
 - **Etiquetas das peças:** campo **Qtd. de peças / volumes** na OS e botão **Etiquetas** (na ficha e no menu ⋯). Imprime em folha A4, 14 etiquetas de **9,9 × 3,8 cm** (padrão Pimaco A4263), com número da OS, cliente, cor, NF, data e "Peça 1/5". Dá para começar em qualquer posição da folha. Imprimir sempre em **tamanho real / 100%**.
 
 ---
