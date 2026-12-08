@@ -1,59 +1,60 @@
 @echo off
 chcp 65001 > nul
-title Publicar Projeto no GitHub - Piveta Pinturas
+title Publicar no GitHub - Piveta Pinturas
+cd /d "%~dp0"
+set "REPO_URL=https://github.com/piveta10/ordem-serv.git"
 
 echo ========================================================
-echo    PIVETA PINTURAS - PUBLICACAO NO GITHUB & PAGES
+echo    PIVETA PINTURAS - PUBLICAR NO GITHUB (Vercel atualiza)
 echo ========================================================
 echo.
 
 where git >nul 2>nul
-if %ERRORLEVEL% NEQ 0 (
-    echo [AVISO] O Git nao foi encontrado no seu computador!
-    echo.
-    echo Voce pode fazer o upload diretamente pelo navegador:
-    echo 1. Acesse: https://github.com/new
-    echo 2. Crie o repositorio (ex: piveta-os-tintas)
-    echo 3. Clique em "uploading an existing file"
-    echo 4. Arraste TODOS os arquivos e pastas (inclusive api, lib e package.json)!
-    echo.
-    echo Ou baixe o Git em: https://git-scm.com/download/win
+if errorlevel 1 (
+    echo [AVISO] O Git nao foi encontrado neste computador.
+    echo Instale em: https://git-scm.com/download/win e rode de novo.
     echo.
     pause
     exit /b
 )
 
-echo Inicializando repositorio Git...
-git init
-git add .
-git commit -m "Sistema Piveta v2.1 - painel de producao e correcoes de seguranca"
-git branch -M main
+rem Nome e e-mail que aparecem no historico do GitHub (so na primeira vez)
+git config --global user.name >nul 2>nul || git config --global user.name "Piveta Pinturas"
+git config --global user.email >nul 2>nul || git config --global user.email "piveta10@users.noreply.github.com"
 
-echo.
-echo Digite ou cole a URL do seu repositorio no GitHub
-echo Exemplo: https://github.com/seu-usuario/piveta-os-tintas.git
-echo.
-set /p REPO_URL="URL do Repositorio: "
-
-if "%REPO_URL%"=="" (
-    echo Nenhuma URL informada. Operacao cancelada.
-    pause
-    exit /b
+if not exist ".git" (
+    echo Primeira vez neste computador: ligando a pasta ao repositorio do GitHub...
+    git init -b main
+    git remote add origin "%REPO_URL%"
+    git fetch origin main
+    if errorlevel 1 goto erro
+    rem mantem o historico do GitHub e usa os arquivos desta pasta como versao nova
+    git reset --soft origin/main
 )
 
-git remote remove origin 2>nul
-git remote add origin %REPO_URL%
+git remote set-url origin "%REPO_URL%"
+git add -A
+for /f %%i in ('powershell -NoProfile -Command "Get-Date -Format yyyy-MM-dd_HH-mm"') do set "DT=%%i"
+git commit -m "Atualizacao do sistema %DT%"
+
 echo.
-echo Enviando arquivos para o GitHub...
+echo Enviando para o GitHub...
 git push -u origin main
+if errorlevel 1 goto erro
 
 echo.
 echo ========================================================
 echo   PROJETO ENVIADO COM SUCESSO!
+echo   O site (ordem-servico-sigma.vercel.app) atualiza sozinho em 1 a 2 minutos.
 echo ========================================================
 echo.
-echo O site da Vercel (ordem-servico-sigma.vercel.app) atualiza sozinho em 1 a 2 minutos.
-echo Lembre: as pastas "api" e "lib" e o arquivo "package.json" precisam ir juntos.
-echo Banco de dados: veja o passo a passo no README.md.
+pause
+exit /b
+
+:erro
+echo.
+echo [ERRO] Nao foi possivel enviar. Veja a mensagem acima.
+echo Se pediu login, entre na conta do GitHub (piveta10) na janela que abriu e rode de novo.
 echo.
 pause
+exit /b

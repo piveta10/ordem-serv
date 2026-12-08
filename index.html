@@ -2176,6 +2176,51 @@ body.modal-open { overflow: hidden; }
 .prep-chip { display: inline-flex; align-items: center; gap: 3px; font-size: 0.74rem; font-weight: 600; color: #64748b; border: 1px dashed #94a3b8; border-radius: 999px; padding: 2px 9px; }
 .prep-chip.done { color: #166534; background: #dcfce7; border: 1px solid #86efac; }
 .prep-chip .ico { width: 12px; height: 12px; }
+.prep-chip.rep-chip { color: #9a3412; background: #fff7ed; border: 1px solid #fdba74; font-weight: 800; }
+
+/* ---- Etiquetas (v2.3) ---- */
+.labels-grid-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.labels-num { height: 52px; font-family: var(--font-mono); font-size: 1.35rem; font-weight: 700; text-align: center; }
+.labels-hint { font-size: 0.8rem; color: #475569; margin: 4px 0 8px; }
+.labels-hint .lg-used { color: #64748b; } .labels-hint .lg-new { color: #8a6410; }
+.labels-map { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; max-width: 260px; margin: 0 auto 10px; padding: 10px 8px 14px; background: #fff; border: 1px solid var(--border-strong); border-radius: 4px; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+.labels-map button { height: 30px; border: 1px solid #94a3b8; border-radius: 3px; background: #fff; font-size: 0.72rem; font-weight: 700; color: #64748b; cursor: pointer; padding: 0; }
+.labels-map button.used { background: #cbd5e1; color: #475569; }
+.labels-map button.on { background: var(--primary); border-color: #8a6410; color: #111; }
+.labels-cut { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+.labels-cut input { width: 22px; height: 22px; accent-color: #0f172a; }
+.labels-info { font-size: 0.9rem; font-weight: 700; color: #0f172a; }
+.labels-tip { font-size: 0.78rem; color: #92400e; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 6px; padding: 6px 10px; margin-top: 8px; }
+/* folha impressa */
+.lbl-page { position: relative; width: 210mm; height: 296mm; overflow: hidden; page-break-after: always; break-after: page; font-family: Arial, Helvetica, sans-serif; color: #000; background: #fff; }
+.lbl-page:last-child { page-break-after: auto; break-after: auto; }
+.lbl { position: absolute; width: 99mm; height: 38.1mm; box-sizing: border-box; padding: 2.4mm 3.2mm; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+.lbl-page.cut .lbl { border: 0.2mm dashed #888; }
+.lbl-t { display: flex; justify-content: space-between; align-items: flex-start; gap: 2mm; }
+.lbl-os { font-family: 'Courier New', Consolas, monospace; font-weight: 900; font-size: 22pt; line-height: 1; white-space: nowrap; }
+.lbl-pc { font-size: 10pt; font-weight: 800; border: 0.4mm solid #000; border-radius: 1mm; padding: 0.3mm 1.5mm; white-space: nowrap; }
+.lbl-c { font-size: 13pt; font-weight: 700; border-top: 0.3mm solid #000; padding-top: 1mm; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; }
+.lbl-f { font-size: 8pt; color: #222; display: flex; justify-content: space-between; gap: 2mm; white-space: nowrap; }
+.lbl-f > span:first-child { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.lbl-sw { display: inline-block; width: 3mm; height: 3mm; border: 0.2mm solid #000; vertical-align: -0.5mm; margin-right: 1mm; }
+@media print { .lbl-page, .lbl-page * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+
+/* ---- Repintura (v2.3) ---- */
+.rep-toggle { display: flex; align-items: center; gap: 12px; min-height: 52px; border: 2px solid var(--primary); background: var(--primary-light); border-radius: var(--radius-sm); padding: 0 14px; font-weight: 800; font-size: 1rem; cursor: pointer; }
+.rep-toggle input { width: 24px; height: 24px; accent-color: var(--primary); flex: none; }
+.rep-body { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.rep-body[hidden], .rep-item[hidden], .rep-add[hidden] { display: none !important; }
+.rep-item { border: 1px dashed #fdba74; background: #fffaf3; border-radius: var(--radius-sm); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.rep-item .form-group { margin-bottom: 0; }
+.rep-item-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: #9a3412; font-weight: 800; font-size: 0.88rem; }
+.rep-item-h small { font-weight: 600; color: #b45309; }
+.rep-del { min-height: 36px; }
+.rep-add { min-height: 46px; border: 1.5px dashed var(--border-strong); background: #fff; border-radius: var(--radius-sm); font-weight: 700; font-size: 0.95rem; color: #334155; cursor: pointer; }
+.rep-add:hover { border-color: var(--primary); color: #8a6410; }
+.rep-sub { font-size: 0.8rem; color: #475569; text-align: right; }
+.rep-sub strong { font-family: var(--font-mono); }
+.osf-rep-host { padding: 4px 2px 2px; }
+.osf-rep-host .ficha-weights input { height: 48px; }
 .os-card-meta { font-size: 0.75rem; color: #475569; }
 .os-card-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; gap: 6px; }
 .os-card-actions .btn { min-height: 44px; padding: 0 10px; white-space: nowrap; min-width: 0; }
@@ -2254,18 +2299,18 @@ body.modal-open { overflow: hidden; }
 .osp-sw { width: 9mm; height: 9mm; border: 1pt solid #000; flex: none; }
 .osp-corn { font-size: 9.5pt; margin-top: 1.5mm; }
 .osp-warn { border-top: 1.5pt solid #000; text-align: center; font-weight: bold; font-size: 9.5pt; padding: 1.8mm; background: #FFE9A8; }
-.osp-sec { margin-top: 5mm; border: 1pt solid #000; break-inside: avoid; }
+.osp-sec { margin-top: 3.5mm; border: 1pt solid #000; break-inside: avoid; }
 .osp-sec h3 { margin: 0; font-size: 9pt; letter-spacing: .5pt; padding: 1.5mm 3mm; border-bottom: 1pt solid #000; background: #eee; display: flex; justify-content: space-between; }
 .osp-sec h3 em { font-style: normal; font-weight: normal; }
 .osp-chks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; padding: 3mm; }
 .osp-chk { display: flex; align-items: center; gap: 2.5mm; font-weight: bold; font-size: 10.5pt; }
 .osp-bx { width: 6mm; height: 6mm; border: 1.5pt solid #000; flex: none; display: inline-flex; align-items: center; justify-content: center; font-size: 13pt; line-height: 1; }
 .osp-lines { display: grid; grid-template-columns: 2fr 1fr; gap: 6mm; padding: 0 3mm 3mm; }
-.osp-lines > div { border-bottom: 1pt solid #000; min-height: 11mm; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 1mm; }
+.osp-lines > div { border-bottom: 1pt solid #000; min-height: 9mm; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 1mm; }
 .osp-lines b { font-size: 11pt; min-height: 5mm; }
 .osp-lines i { font-style: normal; font-weight: normal; font-size: 9pt; }
-.osp-wg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; padding: 3mm; }
-.osp-wg > div { border: 1pt solid #000; padding: 2mm; height: 20mm; display: flex; flex-direction: column; justify-content: space-between; }
+.osp-wg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; padding: 2.5mm 3mm; }
+.osp-wg > div { border: 1pt solid #000; padding: 2mm; height: 15mm; display: flex; flex-direction: column; justify-content: space-between; }
 .osp-wg > div.tot { border-width: 2pt; }
 .osp-wg p { margin: 0; text-align: right; font-weight: bold; font-size: 11pt; }
 .osp-wg p strong { font-size: 16pt; font-family: 'Courier New', monospace; }
@@ -2273,8 +2318,18 @@ body.modal-open { overflow: hidden; }
 .osp-obs { padding: 1mm 3mm 3mm; }
 .osp-obs p { margin: 2mm 0 0; font-size: 10.5pt; white-space: pre-wrap; }
 .osp-obs div { border-bottom: .7pt solid #888; height: 8mm; }
-.osp-sig { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; margin-top: 16mm; break-inside: avoid; }
+.osp-sig { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; margin-top: 10mm; break-inside: avoid; }
 .osp-sig div { border-top: 1pt solid #000; padding-top: 1mm; font-size: 7.5pt; font-weight: bold; text-align: center; }
+.osp-rep { width: calc(100% - 6mm); margin: 2.5mm 3mm 0; border-collapse: collapse; font-size: 10pt; }
+.osp-rep th { font-size: 7pt; text-align: left; color: #444; letter-spacing: .4pt; border: 1pt solid #000; padding: 1mm 2mm; background: #f4f4f4; }
+.osp-rep td { border: 1pt solid #000; padding: 0 2mm; height: 7.5mm; }
+.osp-rep td:first-child, .osp-rep th:first-child { width: 9mm; text-align: center; font-weight: bold; }
+.osp-rep td strong { font-family: 'Courier New', monospace; font-size: 12pt; }
+.osp-rep .osp-blank { width: 16mm; }
+.osp-rep .osp-blank-w { width: 40mm; }
+.osp-reptot { text-align: right; font-weight: bold; font-size: 10pt; padding: 2mm 3mm 2.5mm; }
+.osp-reptot strong { font-family: 'Courier New', monospace; font-size: 13pt; }
+.osp-bx-sm { width: 4mm; height: 4mm; border-width: 1pt; vertical-align: -0.8mm; margin-right: 1mm; display: inline-block; }
 .osp-ft { margin-top: 4mm; font-size: 7pt; color: #555; display: flex; justify-content: space-between; border-top: .5pt solid #999; padding-top: 1mm; }
 @media screen { #print-area { display: none !important; } }
 @media print { .osp, .osp * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
@@ -2450,7 +2505,7 @@ body.modal-open { overflow: hidden; }
       </nav>
 
       <div class="sidebar-footer">
-        <div>PIVETA PINTURAS v2.2</div>
+        <div>PIVETA PINTURAS v2.3</div>
         <div style="font-size: 0.68rem; color: #475569; margin-top: 2px;">Pintura Eletrostática a Pó</div>
       </div>
     </aside>
@@ -3011,6 +3066,21 @@ body.modal-open { overflow: hidden; }
               </div>
             </div>
 
+            <!-- REPINTURA (v2.3): mesma tinta da OS, no máximo 2 -->
+            <div class="pesagem-section-box">
+              <div class="section-box-header">
+                <span>3. REPINTURA</span>
+                <span class="section-badge">Mesma tinta da OS</span>
+              </div>
+              <div id="osf-rep-host" class="osf-rep-host"></div>
+            </div>
+
+            <!-- QUANTIDADE DE PEÇAS (usada nas etiquetas) -->
+            <div class="form-group col-12">
+              <label class="form-label" for="os-form-pecas">Qtd. de peças / volumes <small style="font-weight:500;color:#64748b">(para as etiquetas)</small></label>
+              <input type="number" min="0" max="999" step="1" inputmode="numeric" id="os-form-pecas" class="form-control" style="max-width: 160px;" placeholder="Ex.: 5">
+            </div>
+
             <!-- OBSERVAÇÕES DA PEÇA / INSTRUÇÕES ESPECIAIS -->
             <div class="form-group col-12">
               <label class="form-label">Observações da Peça / Instruções Especiais:</label>
@@ -3440,14 +3510,55 @@ body.modal-open { overflow: hidden; }
               <input type="number" step="0.01" min="0" inputmode="decimal" id="ficha-devolvida" class="form-control">
             </div>
           </div>
-          <div class="ficha-net"><span>Consumo líquido</span><strong id="ficha-liquido">0.00 kg</strong></div>
+          <div class="ficha-net"><span id="ficha-liquido-label">Consumo líquido</span><strong id="ficha-liquido">0.00 kg</strong></div>
+        </div>
+
+        <div class="ficha-section">
+          <h4>3. REPINTURA</h4>
+          <div id="ficha-rep-host"></div>
           <div class="ficha-after" id="ficha-after"></div>
         </div>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-outline" onclick="App.fichaPrint()">PDF</button>
+        <button type="button" class="btn btn-outline" onclick="App.fichaLabels()">Etiquetas</button>
         <button type="button" class="btn btn-outline" id="ficha-save" onclick="App.saveFicha(false)">Salvar</button>
         <button type="button" class="btn btn-success" id="ficha-advance" onclick="App.saveFicha(true)">Salvar e concluir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ETIQUETAS DAS PEÇAS (v2.3): folha A4, 14 etiquetas de 9,9 x 3,8 cm -->
+  <div class="modal-backdrop" id="modal-labels" role="dialog" aria-modal="true" aria-labelledby="labels-title">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="labels-title">Imprimir etiquetas</h3>
+          <div id="labels-sub" style="font-size: 0.8rem; color: #475569; margin-top: 2px;"></div>
+        </div>
+        <button type="button" class="btn-close-modal" aria-label="Fechar" onclick="App.closeModal('modal-labels')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="labels-id">
+        <div class="labels-grid-form">
+          <div class="form-group">
+            <label class="form-label" for="labels-qty">Quantas peças / volumes?</label>
+            <input type="number" min="1" max="140" step="1" inputmode="numeric" id="labels-qty" class="form-control labels-num">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="labels-start">Começar na etiqueta nº</label>
+            <input type="number" min="1" max="14" step="1" inputmode="numeric" id="labels-start" class="form-control labels-num">
+          </div>
+        </div>
+        <div class="labels-hint">Para aproveitar uma folha já usada, toque na primeira etiqueta livre. <b class="lg-used">Cinza</b> = já usada · <b class="lg-new">dourado</b> = vai imprimir.</div>
+        <div class="labels-map" id="labels-map" aria-label="Posição na folha A4"></div>
+        <label class="labels-cut"><input type="checkbox" id="labels-cut"> Imprimir linhas de corte (papel comum)</label>
+        <div class="labels-info" id="labels-info"></div>
+        <div class="labels-tip">Na janela de impressão escolha <b>Tamanho real / 100%</b> (sem "ajustar à página").</div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="App.closeModal('modal-labels')">Cancelar</button>
+        <button type="button" class="btn btn-primary" onclick="App.printLabels()">Imprimir</button>
       </div>
     </div>
   </div>
@@ -4070,7 +4181,7 @@ const Inventory = {
    * Movimentação originada da Ordem de Serviço (Item 6):
    * Retira do estoque a quantidade utilizada (consumo líquido = retirada - sobra)
    */
-  applyOSUsage(osNumber, paintId, oldConsumo, newConsumo, operatorName = '') {
+  applyOSUsage(osNumber, paintId, oldConsumo, newConsumo, operatorName = '', kind = '') {
     const paint = this.getById(paintId);
     if (!paint) return { success: false, message: 'Tinta não associada.' };
 
@@ -4100,7 +4211,9 @@ const Inventory = {
         resultingStockKg: updatedStock,
         user: operatorName || Auth.getCurrentUser().name,
         osNumber: osNumber,
-        notes: `Apontamento de uso na OS ${osNumber} (Consumo líquido atual: ${(parseFloat(newConsumo)||0).toFixed(2)} kg)`
+        notes: kind === 'rep'
+          ? `Repintura na OS ${osNumber} (consumo de repintura atual: ${(parseFloat(newConsumo)||0).toFixed(2)} kg)`
+          : `Apontamento de uso na OS ${osNumber} (Consumo líquido atual: ${(parseFloat(newConsumo)||0).toFixed(2)} kg)`
       });
       Storage.set('movements', movements);
     }
@@ -4279,19 +4392,20 @@ const OS = {
     }
     let oldConsumo = 0;
     let oldPaintId = null;
+    let oldParts = { pintura: 0, rep: 0 };
 
-    // Converte e calcula valores de pesagem
-    const retirada = parseFloat(osData.qtyRetiradaKg) || 0;
-    const devolvida = parseFloat(osData.qtyDevolvidaKg) || 0;
-    const consumoLiquido = Math.max(0, parseFloat((retirada - devolvida).toFixed(2)));
-    osData.qtyRetiradaKg = retirada;
-    osData.qtyDevolvidaKg = devolvida;
+    // Converte e calcula valores de pesagem (pintura + repinturas)
+    osData.qtyRetiradaKg = parseFloat(osData.qtyRetiradaKg) || 0;
+    osData.qtyDevolvidaKg = parseFloat(osData.qtyDevolvidaKg) || 0;
+    const parts = this.calc(osData);
+    const consumoLiquido = parts.total;
     osData.qtyConsumoLiquidoKg = consumoLiquido;
 
     if (osData.id) {
       const idx = orders.findIndex(o => o.id === osData.id);
       if (idx !== -1) {
         oldConsumo = orders[idx].qtyConsumoLiquidoKg || 0;
+        oldParts = this.calc(orders[idx]);
         oldPaintId = orders[idx].paintId;
         orders[idx] = { ...orders[idx], ...osData, updatedAt: new Date().toISOString() };
       } else {
@@ -4311,15 +4425,35 @@ const OS = {
     if (oldPaintId && oldPaintId !== (osData.paintId || '') && oldConsumo > 0) {
       Inventory.applyOSUsage(osData.osNumber, oldPaintId, oldConsumo, 0);
       oldConsumo = 0;
+      oldParts = { pintura: 0, rep: 0 };
+    } else if (oldPaintId !== (osData.paintId || '')) {
+      oldParts = { pintura: 0, rep: 0 };
     }
     if (osData.paintId) {
-      usage = Inventory.applyOSUsage(osData.osNumber, osData.paintId, oldConsumo, consumoLiquido);
+      // pintura e repintura viram linhas separadas no histórico do estoque
+      const u1 = Inventory.applyOSUsage(osData.osNumber, osData.paintId, oldParts.pintura, parts.pintura);
+      const u2 = Inventory.applyOSUsage(osData.osNumber, osData.paintId, oldParts.rep, parts.rep, '', 'rep');
+      usage = { insufficient: !!(u1 && u1.insufficient) || !!(u2 && u2.insufficient) };
     }
 
     return {
       success: true, order: osData,
       warning: usage && usage.insufficient ? 'Atenção: consumo maior que o saldo em estoque: saldo zerado. Confira a pesagem.' : ''
     };
+  },
+
+  /**
+   * Consumo da OS separado: pintura (retirada − sobra) + repinturas (mesma tinta, no máximo 2).
+   * Mesma conta do servidor (orderConsumption em lib/core.js).
+   */
+  calc(o) {
+    const n = (v) => parseFloat(v) || 0;
+    const r2 = (x) => Math.round(x * 100) / 100;
+    const part = (ret, dev) => Math.max(0, r2(n(ret) - n(dev)));
+    const pintura = part(o.qtyRetiradaKg, o.qtyDevolvidaKg);
+    const rep1 = o.repintura ? part(o.rep1RetKg, o.rep1DevKg) : 0;
+    const rep2 = o.repintura && o.repintura2 ? part(o.rep2RetKg, o.rep2DevKg) : 0;
+    return { pintura, rep1, rep2, rep: r2(rep1 + rep2), total: r2(pintura + rep1 + rep2) };
   },
 
   delete(id) {
@@ -4358,14 +4492,14 @@ const OS = {
     const order = this.getById(id);
     if (!order) return { success: false, message: 'OS não encontrada.' };
 
-    const oldConsumo = order.qtyConsumoLiquidoKg || 0;
+    const oldPintura = this.calc(order).pintura;
     const ret = parseFloat(retiradaKg) || 0;
     const dev = parseFloat(devolvidaKg) || 0;
-    const liquido = Math.max(0, parseFloat((ret - dev).toFixed(2)));
 
     order.qtyRetiradaKg = ret;
     order.qtyDevolvidaKg = dev;
-    order.qtyConsumoLiquidoKg = liquido;
+    const parts = this.calc(order);
+    order.qtyConsumoLiquidoKg = parts.total;
     order.updatedAt = new Date().toISOString();
 
     const orders = this.getAll();
@@ -4377,7 +4511,7 @@ const OS = {
 
     let usage = null;
     if (order.paintId) {
-      usage = Inventory.applyOSUsage(order.osNumber, order.paintId, oldConsumo, liquido, Auth.getCurrentUser().name);
+      usage = Inventory.applyOSUsage(order.osNumber, order.paintId, oldPintura, parts.pintura, Auth.getCurrentUser().name);
     }
 
     return {
@@ -4576,12 +4710,13 @@ const PrintOS = {
     const code = paint && paint.code ? paint.code : '';
     const colorName = order.paintName || (paint && paint.name) || '';
     const tintaTipo = paint ? [paint.type, paint.finish].filter(Boolean).join(' · ') : '';
-    const hex = Util.ralHex(code || colorName);
+    const hex = Util.ralHex(code + ' ' + colorName);
     const kgv = (v) => { const x = parseFloat(v) || 0; return x > 0 ? `<strong>${x.toFixed(2).replace('.', ',')}</strong>` : '<span class="osp-blank"></span>'; };
     const box = (on, label) => `<div class="osp-chk"><span class="osp-bx">${on ? '✓' : ''}</span>${label}</div>`;
     const now = new Date();
     const printed = `${Util.pad(now.getDate())}/${Util.pad(now.getMonth() + 1)}/${now.getFullYear()} ${Util.pad(now.getHours())}:${Util.pad(now.getMinutes())}`;
     const notes = String(order.notes || '').trim();
+    const parts = OS.calc(order);
     return `
       <div class="osp">
         <div class="osp-hd">
@@ -4630,13 +4765,28 @@ const PrintOS = {
           <div class="osp-wg">
             <div><span class="osp-l">RETIRADA</span><p>${kgv(order.qtyRetiradaKg)} kg</p></div>
             <div><span class="osp-l">SOBRA DEVOLVIDA</span><p>${kgv(order.qtyDevolvidaKg)} kg</p></div>
-            <div class="tot"><span class="osp-l">CONSUMO</span><p>${kgv(order.qtyConsumoLiquidoKg)} kg</p></div>
+            <div class="tot"><span class="osp-l">CONSUMO</span><p>${kgv(parts.pintura)} kg</p></div>
           </div>
         </div>
 
         <div class="osp-sec">
+          <h3><span>3. REPINTURA (MESMA TINTA)</span><em>${order.repintura ? 'houve repintura' : '<span class="osp-bx osp-bx-sm"></span> não houve'}</em></h3>
+          <table class="osp-rep">
+            <thead><tr><th>#</th><th>RETIRADA</th><th>SOBRA</th><th>CONSUMO</th><th>MOTIVO</th></tr></thead>
+            <tbody>${[1, 2].map(i => {
+              const on = order.repintura && (i === 1 || order.repintura2);
+              const r = on ? order['rep' + i + 'RetKg'] : 0, d = on ? order['rep' + i + 'DevKg'] : 0;
+              const c = i === 1 ? parts.rep1 : parts.rep2;
+              const m = on ? String(order['rep' + i + 'Motivo'] || '').trim() : '';
+              return `<tr><td>${i}ª</td><td>${kgv(r)} kg</td><td>${kgv(d)} kg</td><td>${kgv(c)} kg</td><td>${m ? esc(m) : '<span class="osp-blank osp-blank-w"></span>'}</td></tr>`;
+            }).join('')}</tbody>
+          </table>
+          <div class="osp-reptot">CONSUMO TOTAL DA OS (pintura + repintura): ${order.repintura ? kgv(parts.total) : '<span class="osp-blank"></span>'} kg</div>
+        </div>
+
+        <div class="osp-sec">
           <h3><span>OBSERVAÇÕES / INSTRUÇÕES</span></h3>
-          <div class="osp-obs">${notes ? `<p>${esc(notes)}</p>` : ''}${'<div></div>'.repeat(notes ? 3 : 5)}</div>
+          <div class="osp-obs">${notes ? `<p>${esc(notes)}</p>` : ''}${'<div></div>'.repeat(notes ? 2 : 3)}</div>
         </div>
 
         <div class="osp-sig">
@@ -4666,9 +4816,59 @@ const PrintOS = {
     App.openModal('modal-preview-print');
   },
 
+  /**
+   * Etiquetas das peças: folha A4 com 14 etiquetas de 99 x 38,1 mm (2 colunas x 7 linhas),
+   * mesma posição da folha adesiva Pimaco A4263. "start" = primeira posição livre (1 a 14).
+   */
+  getLabelsHtml(order, qty, start, cut) {
+    const L = { w: 99, h: 38.1, top: 15.1, left: 4.7, gapX: 2.5, cols: 2, rows: 7 };
+    const per = L.cols * L.rows;
+    const br = (d) => { const p = String(d || '').split('-'); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : String(d || ''); };
+    const paint = order.paintId ? Inventory.getById(order.paintId) : null;
+    const code = paint && paint.code ? paint.code : '';
+    const colorName = order.paintName || (paint && paint.name) || '';
+    const hex = Util.ralHex(code + ' ' + colorName);
+    const cor = [code, colorName].filter(Boolean).join(' ');
+    const foot = `<span>${hex ? `<span class="lbl-sw" style="background:${hex}"></span>` : ''}${esc(cor)}</span><span>${[order.nfNumber ? 'NF ' + esc(order.nfNumber) : '', esc(br(order.entryDate))].filter(Boolean).join(' · ')}</span>`;
+    const pages = [];
+    let slot = start - 1;
+    let page = '';
+    for (let n = 1; n <= qty; n++) {
+      const pos = slot % per;
+      const r = Math.floor(pos / L.cols), c = pos % L.cols;
+      page += `<div class="lbl" style="left:${(L.left + c * (L.w + L.gapX)).toFixed(2)}mm;top:${(L.top + r * L.h).toFixed(2)}mm">
+        <div class="lbl-t"><span class="lbl-os">${esc(order.osNumber || '')}</span><span class="lbl-pc">PEÇA ${n}/${qty}</span></div>
+        <div class="lbl-c">${esc(order.clientName || '')}</div>
+        <div class="lbl-f">${foot}</div>
+      </div>`;
+      slot++;
+      if (slot % per === 0 || n === qty) { pages.push(`<div class="lbl-page${cut ? ' cut' : ''}">${page}</div>`); page = ''; }
+    }
+    return pages.join('');
+  },
+
+  // Imprime um HTML pronto; "noMargin" tira a margem da página (etiquetas precisam da posição exata)
+  printHtml(html, noMargin) {
+    const printArea = document.getElementById('print-area');
+    if (!printArea) return;
+    printArea.innerHTML = html;
+    document.getElementById('lbl-page-style')?.remove();
+    let st = null;
+    if (noMargin) {
+      st = document.createElement('style');
+      st.id = 'lbl-page-style';
+      st.textContent = '@page { size: A4 portrait; margin: 0; } @media print { html, body { margin: 0 !important; padding: 0 !important; } }';
+      document.head.appendChild(st);
+    }
+    const done = () => { if (st && st.parentNode) st.parentNode.removeChild(st); window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    window.print();
+  },
+
   print(orderId) {
     const order = OS.getById(orderId);
     if (!order) return;
+    document.getElementById('lbl-page-style')?.remove();   // volta a margem normal da folha da OS
 
     const printArea = document.getElementById('print-area');
     if (printArea) {
@@ -5156,22 +5356,10 @@ const App = {
     setText('kpi-consumo-total', `${kg(consumoMes, 1).replace('.', ',')} kg`);
     setText('kpi-estoque-critico', lowStockPaints.length);
 
-    // Alerta de estoque baixo
+    // v2.3: o Painel não mostra mais a faixa de estoque baixo (fica no selo do botão Tintas,
+    // no quadro "Estoque de tintas" e no aviso do topo das outras telas)
     const alertBox = document.getElementById('dashboard-stock-alert-container');
-    if (alertBox) {
-      if (lowStockPaints.length > 0) {
-        alertBox.innerHTML = `
-          <div class="stock-strip" role="status">
-            <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>
-            <span><strong>Estoque baixo:</strong> ${lowStockPaints.map(p => `${esc(p.code)} ${esc(p.name)} (${kg(p.stockKg, 1).replace('.', ',')} kg)`).join(' · ')}</span>
-            <button type="button" class="btn btn-sm btn-outline" onclick="App.switchView('estoque')">Repor</button>
-          </div>`;
-        alertBox.style.display = 'block';
-      } else {
-        alertBox.innerHTML = '';
-        alertBox.style.display = 'none';
-      }
-    }
+    if (alertBox) { alertBox.innerHTML = ''; alertBox.style.display = 'none'; }
 
     this.renderRejectedBox();
     this.renderBoardColumn('aguardando', aguardando, q ? 'Nada encontrado.' : 'Nenhuma OS na fila.');
@@ -5235,7 +5423,7 @@ const App = {
     const id = jid(os.id);
     const paint = os.paintId ? Inventory.getById(os.paintId) : null;
     const code = paint && paint.code ? paint.code : '';
-    const hex = Util.ralHex(code || os.paintName);
+    const hex = Util.ralHex(code + ' ' + (os.paintName || (paint && paint.name) || ''));
     const swatch = `<span class="ral-swatch${hex ? '' : ' unknown'}" ${hex ? `style="background:${hex}"` : ''} title="${hex ? 'Cor aproximada na tela' : 'Cor sem amostra'}"></span>`;
     const paintTxt = os.paintId
       ? `${swatch}${code ? `<code>${esc(code)}</code>` : ''}${esc(os.paintName || (paint && paint.name) || '')}`
@@ -5253,7 +5441,7 @@ const App = {
             <span><small>TEMPERATURA</small><strong>${parseInt(os.cureTempC, 10) || 200} °C</strong></span>
             <span><small>TEMPO</small><strong>${parseInt(os.cureTimeMin, 10) || 15} min</strong></span>
           </span>
-          <span class="os-card-prep">${chip(os.cleaningManual, 'Manual')}${chip(os.cleaningJateamento, 'Jato')}${chip(os.cleaningBanhoQuimico, 'Químico')}</span>
+          <span class="os-card-prep">${chip(os.cleaningManual, 'Manual')}${chip(os.cleaningJateamento, 'Jato')}${chip(os.cleaningBanhoQuimico, 'Químico')}${os.repintura ? `<span class="prep-chip rep-chip">Repintura${os.repintura2 ? ' 2×' : ''}</span>` : ''}</span>
           ${meta ? `<span class="os-card-meta">${meta}</span>` : ''}
         </button>
         <div class="os-card-actions">
@@ -5277,7 +5465,7 @@ const App = {
       const pct = Math.max(3, Math.min(100, Math.round(ratio(p) / 3 * 100)));   // barra cheia = 3x o mínimo
       return `
         <div class="stock-bar-row">
-          <div class="stock-bar-top"><span>${Util.ralHex(p.code) ? `<span class="ral-swatch" style="background:${Util.ralHex(p.code)}"></span>` : ''}${esc(p.code)} ${esc(p.name)}</span><strong class="${low ? 'low' : ''}">${kg(p.stockKg, 1).replace('.', ',')} kg</strong></div>
+          <div class="stock-bar-top"><span>${Util.ralHex(p.code + ' ' + p.name) ? `<span class="ral-swatch" style="background:${Util.ralHex(p.code + ' ' + p.name)}"></span>` : ''}${esc(p.code)} ${esc(p.name)}</span><strong class="${low ? 'low' : ''}">${kg(p.stockKg, 1).replace('.', ',')} kg</strong></div>
           <div class="stock-bar" role="img" aria-label="${esc(p.code)}: ${kg(p.stockKg, 1)} kg; mínimo ${kg(minOf(p), 1)} kg"><span class="${low ? 'low' : ''}" style="width:${pct}%"></span><i class="stock-bar-mark" aria-hidden="true"></i></div>
           ${low ? `<div class="stock-bar-min low">Abaixo do mínimo de ${kg(minOf(p), 1).replace('.', ',')} kg · repor</div>` : ''}
         </div>`;
@@ -5313,6 +5501,7 @@ const App = {
     const items = [
       ['Abrir ficha da OS', () => this.openFicha(id)],
       ['Imprimir / PDF', () => PrintOS.openPreview(id)],
+      ['Etiquetas das peças', () => this.openLabels(id)],
       ['Editar OS completa', () => this.openEditOSModal(id)]
     ];
     if (os.status === 'CONCLUÍDO') items.push(['Avisar cliente no WhatsApp', () => this.openWhatsApp(id)]);
@@ -5368,6 +5557,7 @@ const App = {
     $('ficha-datahora').value = os.cleaningDateTime || '';
     $('ficha-retirada').value = kg(os.qtyRetiradaKg);
     $('ficha-devolvida').value = kg(os.qtyDevolvidaKg);
+    this.repLoad('ficha', os);
     const adv = $('ficha-advance');
     if (os.status === 'AGUARDANDO') { adv.style.display = ''; adv.textContent = 'Salvar e iniciar'; }
     else if (os.status === 'EM PRODUÇÃO') { adv.style.display = ''; adv.textContent = 'Salvar e concluir'; }
@@ -5390,10 +5580,15 @@ const App = {
 
   recalcFicha() {
     const os = OS.getById(document.getElementById('ficha-id').value);
-    const ret = parseFloat(document.getElementById('ficha-retirada').value) || 0;
-    const dev = parseFloat(document.getElementById('ficha-devolvida').value) || 0;
-    const liq = Math.max(0, ret - dev);
-    document.getElementById('ficha-liquido').textContent = `${kg(liq)} kg`;
+    const parts = OS.calc({
+      qtyRetiradaKg: document.getElementById('ficha-retirada').value,
+      qtyDevolvidaKg: document.getElementById('ficha-devolvida').value,
+      ...this.repRead('ficha')
+    });
+    const liq = parts.total;
+    document.getElementById('ficha-liquido').textContent = `${kg(parts.pintura)} kg`;
+    document.getElementById('ficha-liquido-label').textContent = parts.rep > 0 || this.repRead('ficha').repintura ? 'Consumo da pintura' : 'Consumo líquido';
+    this.repShowParts('ficha', parts);
     const after = document.getElementById('ficha-after');
     const paint = os && os.paintId ? Inventory.getById(os.paintId) : null;
     if (!paint) { after.textContent = os && os.paintId ? '' : 'Escolha a tinta em "Editar OS completa" para baixar o estoque.'; return; }
@@ -5406,6 +5601,170 @@ const App = {
     const id = document.getElementById('ficha-id').value;
     this.closeModal('modal-ficha');
     PrintOS.openPreview(id);
+  },
+
+  fichaLabels() {
+    const id = document.getElementById('ficha-id').value;
+    this.closeModal('modal-ficha');
+    this.openLabels(id);
+  },
+
+  /* ---------- Repintura (v2.3): mesmo bloco na ficha (p='ficha') e no formulário completo (p='osf') ---------- */
+  repHtml(p) {
+    const item = (i) => `
+      <div class="rep-item" id="${p}-rep${i}"${i === 2 ? ' hidden' : ''}>
+        <div class="rep-item-h"><span>${i}ª repintura <small>· mesma tinta da OS</small></span>${i === 2 ? `<button type="button" class="btn btn-sm btn-outline rep-del" id="${p}-rep2-del">Remover</button>` : ''}</div>
+        <div class="ficha-weights">
+          <div class="form-group">
+            <label class="form-label" for="${p}-rep${i}-ret">Retirada</label>
+            <input type="number" step="0.01" min="0" inputmode="decimal" id="${p}-rep${i}-ret" class="form-control" placeholder="0,00">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="${p}-rep${i}-dev">Sobra devolvida</label>
+            <input type="number" step="0.01" min="0" inputmode="decimal" id="${p}-rep${i}-dev" class="form-control" placeholder="0,00">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="${p}-rep${i}-mot">Motivo <small>(curto)</small></label>
+          <input type="text" maxlength="40" id="${p}-rep${i}-mot" class="form-control" placeholder="Ex.: bolha, falha, mancha" autocomplete="off">
+        </div>
+        <div class="rep-sub">Consumo da ${i}ª repintura: <strong id="${p}-rep${i}-liq">0.00 kg</strong></div>
+      </div>`;
+    return `
+      <label class="rep-toggle"><input type="checkbox" id="${p}-rep-on"> Houve repintura</label>
+      <div class="rep-body" id="${p}-rep-body" hidden>
+        ${item(1)}
+        ${item(2)}
+        <button type="button" class="rep-add" id="${p}-rep-add">+ 2ª repintura</button>
+        <div class="ficha-net rep-total"><span>Consumo total da OS</span><strong id="${p}-rep-total">0.00 kg</strong></div>
+        <div class="rep-sub" id="${p}-rep-sum"></div>
+      </div>`;
+  },
+
+  repMount(p, onChange) {
+    const host = document.getElementById(p + '-rep-host');
+    if (!host || host.dataset.ready) return;
+    host.innerHTML = this.repHtml(p);
+    host.dataset.ready = '1';
+    const $ = (x) => document.getElementById(`${p}-${x}`);
+    host.addEventListener('input', onChange);
+    $('rep-on').addEventListener('change', (e) => {
+      const on = e.target.checked;
+      if (!on) {
+        const has = ['rep1-ret', 'rep1-dev', 'rep2-ret', 'rep2-dev'].some(k => (parseFloat($(k).value) || 0) > 0);
+        if (has && !confirm('Tirar a repintura desta OS? Os pesos da repintura serão apagados ao salvar.')) { e.target.checked = true; return; }
+      }
+      this.repSetOpen(p, on);
+      if (on) setTimeout(() => $('rep1-ret').focus(), 30);
+      onChange();
+    });
+    $('rep-add').addEventListener('click', () => { this.repSetSecond(p, true); setTimeout(() => $('rep2-ret').focus(), 30); onChange(); });
+    $('rep2-del').addEventListener('click', () => {
+      const has = (parseFloat($('rep2-ret').value) || 0) > 0 || (parseFloat($('rep2-dev').value) || 0) > 0;
+      if (has && !confirm('Remover a 2ª repintura?')) return;
+      ['rep2-ret', 'rep2-dev', 'rep2-mot'].forEach(k => { $(k).value = ''; });
+      this.repSetSecond(p, false);
+      onChange();
+    });
+  },
+
+  repSetOpen(p, on) {
+    document.getElementById(`${p}-rep-body`).hidden = !on;
+  },
+
+  repSetSecond(p, on) {
+    document.getElementById(`${p}-rep2`).hidden = !on;
+    document.getElementById(`${p}-rep-add`).hidden = on;          // no máximo 2 repinturas
+  },
+
+  repLoad(p, o) {
+    o = o || {};
+    const $ = (x) => document.getElementById(`${p}-${x}`);
+    if (!$('rep-on')) return;
+    const v = (x) => ((parseFloat(x) || 0) > 0 ? kg(x) : '');
+    $('rep-on').checked = !!o.repintura;
+    $('rep1-ret').value = v(o.rep1RetKg); $('rep1-dev').value = v(o.rep1DevKg); $('rep1-mot').value = o.rep1Motivo || '';
+    $('rep2-ret').value = v(o.rep2RetKg); $('rep2-dev').value = v(o.rep2DevKg); $('rep2-mot').value = o.rep2Motivo || '';
+    this.repSetOpen(p, !!o.repintura);
+    this.repSetSecond(p, !!(o.repintura && o.repintura2));
+  },
+
+  repRead(p) {
+    const $ = (x) => document.getElementById(`${p}-${x}`);
+    const empty = { repintura: false, repintura2: false, rep1RetKg: 0, rep1DevKg: 0, rep1Motivo: '', rep2RetKg: 0, rep2DevKg: 0, rep2Motivo: '' };
+    if (!$('rep-on') || !$('rep-on').checked) return empty;
+    const n = (x) => parseFloat($(x).value) || 0;
+    const two = !$('rep2').hidden;
+    return {
+      repintura: true,
+      repintura2: two,
+      rep1RetKg: n('rep1-ret'), rep1DevKg: n('rep1-dev'), rep1Motivo: $('rep1-mot').value.trim().slice(0, 40),
+      rep2RetKg: two ? n('rep2-ret') : 0, rep2DevKg: two ? n('rep2-dev') : 0, rep2Motivo: two ? $('rep2-mot').value.trim().slice(0, 40) : ''
+    };
+  },
+
+  repShowParts(p, parts) {
+    const $ = (x) => document.getElementById(`${p}-${x}`);
+    if (!$('rep-total')) return;
+    $('rep1-liq').textContent = `${kg(parts.rep1)} kg`;
+    $('rep2-liq').textContent = `${kg(parts.rep2)} kg`;
+    $('rep-total').textContent = `${kg(parts.total)} kg`;
+    $('rep-sum').textContent = `${kg(parts.pintura).replace('.', ',')} pintura + ${kg(parts.rep).replace('.', ',')} repintura`;
+  },
+
+  /* ---------- Etiquetas das peças (v2.3) ---------- */
+  openLabels(id) {
+    const os = OS.getById(id);
+    if (!os) return;
+    const $ = (x) => document.getElementById(x);
+    $('labels-id').value = os.id;
+    $('labels-sub').textContent = `${os.osNumber || ''} · ${os.clientName || 'Cliente não informado'}`;
+    $('labels-qty').value = parseInt(os.qtyPecas, 10) > 0 ? parseInt(os.qtyPecas, 10) : 1;
+    $('labels-start').value = 1;
+    let cut = true;
+    try { cut = localStorage.getItem('piveta-labels-cut') !== '0'; } catch (e) { /* sem armazenamento */ }
+    $('labels-cut').checked = cut;
+    if (!this._labelsWired) {
+      this._labelsWired = true;
+      ['labels-qty', 'labels-start'].forEach(x => $(x).addEventListener('input', () => this.renderLabelsMap()));
+      $('labels-map').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-pos]');
+        if (!b) return;
+        $('labels-start').value = b.dataset.pos;
+        this.renderLabelsMap();
+      });
+    }
+    this.renderLabelsMap();
+    this.openModal('modal-labels');
+  },
+
+  labelsValues() {
+    const qty = Math.max(1, Math.min(140, parseInt(document.getElementById('labels-qty').value, 10) || 1));
+    const start = Math.max(1, Math.min(14, parseInt(document.getElementById('labels-start').value, 10) || 1));
+    return { qty, start };
+  },
+
+  renderLabelsMap() {
+    const { qty, start } = this.labelsValues();
+    let html = '';
+    for (let pos = 1; pos <= 14; pos++) {
+      const cls = pos < start ? 'used' : (pos < start + qty ? 'on' : '');
+      html += `<button type="button" data-pos="${pos}" class="${cls}" aria-label="Começar na etiqueta ${pos}">${pos}</button>`;
+    }
+    document.getElementById('labels-map').innerHTML = html;
+    const sheets = Math.ceil((start - 1 + qty) / 14);
+    document.getElementById('labels-info').textContent = `${qty} etiqueta${qty > 1 ? 's' : ''} · ${sheets} folha${sheets > 1 ? 's' : ''} A4`;
+  },
+
+  printLabels() {
+    const os = OS.getById(document.getElementById('labels-id').value);
+    if (!os) return;
+    const { qty, start } = this.labelsValues();
+    const cut = document.getElementById('labels-cut').checked;
+    try { localStorage.setItem('piveta-labels-cut', cut ? '1' : '0'); } catch (e) { /* sem armazenamento */ }
+    const html = PrintOS.getLabelsHtml(os, qty, start, cut);
+    this.closeModal('modal-labels');
+    PrintOS.printHtml(html, true);
   },
 
   saveFicha(advance) {
@@ -5427,7 +5786,8 @@ const App = {
       cleaningColaborador: document.getElementById('ficha-colaborador').value.trim(),
       cleaningDateTime: document.getElementById('ficha-datahora').value.trim(),
       qtyRetiradaKg: parseFloat(document.getElementById('ficha-retirada').value) || 0,
-      qtyDevolvidaKg: parseFloat(document.getElementById('ficha-devolvida').value) || 0
+      qtyDevolvidaKg: parseFloat(document.getElementById('ficha-devolvida').value) || 0,
+      ...this.repRead('ficha')
     };
     const res = OS.save(data);
     if (!res.success) { this.showToast(res.message || 'Erro ao salvar.', 'danger'); return; }
@@ -5861,6 +6221,16 @@ const App = {
     this.showToast('Dados da empresa salvos. Já valem para as próximas impressões.', 'success');
   },
 
+  calcOSForm() {
+    const parts = OS.calc({
+      qtyRetiradaKg: document.getElementById('os-form-retirada').value,
+      qtyDevolvidaKg: document.getElementById('os-form-devolvida').value,
+      ...this.repRead('osf')
+    });
+    document.getElementById('os-form-consumo-display').textContent = `${parts.pintura.toFixed(2)} kg`;
+    this.repShowParts('osf', parts);
+  },
+
   // Modal Nova / Editar OS
   openNewOSModal() {
     document.getElementById('form-os').reset();
@@ -5877,6 +6247,9 @@ const App = {
     document.getElementById('os-form-retirada').value = '0.00';
     document.getElementById('os-form-devolvida').value = '0.00';
     document.getElementById('os-form-consumo-display').textContent = '0.00 kg';
+    document.getElementById('os-form-pecas').value = '';
+    this.repLoad('osf', {});
+    this.calcOSForm();
     document.getElementById('os-form-notes').value = '';
 
     this.populateClientSelect();
@@ -5909,7 +6282,9 @@ const App = {
     
     document.getElementById('os-form-retirada').value = (parseFloat(order.qtyRetiradaKg) || 0).toFixed(2);
     document.getElementById('os-form-devolvida').value = (parseFloat(order.qtyDevolvidaKg) || 0).toFixed(2);
-    document.getElementById('os-form-consumo-display').textContent = `${(parseFloat(order.qtyConsumoLiquidoKg) || 0).toFixed(2)} kg`;
+    document.getElementById('os-form-pecas').value = parseInt(order.qtyPecas, 10) > 0 ? parseInt(order.qtyPecas, 10) : '';
+    this.repLoad('osf', order);
+    this.calcOSForm();
     
     document.getElementById('os-form-notes').value = order.notes || '';
 
@@ -6098,16 +6473,13 @@ const App = {
     // Cálculo em tempo real de consumo na OS
     const retInput = document.getElementById('os-form-retirada');
     const devInput = document.getElementById('os-form-devolvida');
-    const calcConsumoOS = () => {
-      const r = parseFloat(retInput.value) || 0;
-      const d = parseFloat(devInput.value) || 0;
-      const c = Math.max(0, r - d);
-      document.getElementById('os-form-consumo-display').textContent = `${c.toFixed(2)} kg`;
-    };
     if (retInput && devInput) {
-      retInput.addEventListener('input', calcConsumoOS);
-      devInput.addEventListener('input', calcConsumoOS);
+      retInput.addEventListener('input', () => this.calcOSForm());
+      devInput.addEventListener('input', () => this.calcOSForm());
     }
+    // Repintura (v2.3)
+    this.repMount('osf', () => this.calcOSForm());
+    this.repMount('ficha', () => this.recalcFicha());
 
     // Cálculo em tempo real no apontamento rápido
     const apRet = document.getElementById('apontamento-retirada');
@@ -6159,8 +6531,11 @@ const App = {
           cleaningDateTime: document.getElementById('os-form-datetime-limpeza').value,
           qtyRetiradaKg: parseFloat(document.getElementById('os-form-retirada').value) || 0,
           qtyDevolvidaKg: parseFloat(document.getElementById('os-form-devolvida').value) || 0,
+          ...this.repRead('osf'),
+          qtyPecas: Math.max(0, Math.min(999, parseInt(document.getElementById('os-form-pecas').value, 10) || 0)),
           notes: document.getElementById('os-form-notes').value
         };
+        const isNew = !osData.id;
 
         const res = OS.save(osData);
         if (res.success) {
@@ -6169,6 +6544,8 @@ const App = {
           Inventory.checkLowStockAlerts();
           this.showToast(`Ordem de Serviço ${res.order.osNumber} salva com sucesso!`, 'success');
           if (res.warning) this.showToast(res.warning, 'warning');
+          // OS nova com quantidade de peças: já oferece as etiquetas
+          if (isNew && res.order.qtyPecas > 0) this.openLabels(res.order.id);
         } else {
           this.showToast(res.message || 'Erro ao salvar OS', 'danger');
         }
