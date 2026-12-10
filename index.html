@@ -2333,6 +2333,27 @@ body.modal-open { overflow: hidden; }
 .osp-ft { margin-top: 4mm; font-size: 7pt; color: #555; display: flex; justify-content: space-between; border-top: .5pt solid #999; padding-top: 1mm; }
 @media screen { #print-area { display: none !important; } }
 @media print { .osp, .osp * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+
+/* ---------- v2.4: retiradas somadas + sobra pesada ---------- */
+.ret-box { margin-top: 8px; text-align: left; width: 100%; }
+.ret-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 2px; border-bottom: 1px solid #e2e8f0; font-size: 0.85rem; color: #334155; }
+.ret-row b { font-family: var(--font-mono); color: #0f172a; white-space: nowrap; }
+.ret-row > span:last-child { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+.pesagem-card .ret-row { font-size: 0.78rem; }
+.ret-row .ret-del { min-width: 40px; min-height: 40px; border: none; background: transparent; color: #b91c1c; font-size: 1rem; cursor: pointer; border-radius: 6px; }
+.ret-row .ret-del:hover { background: #fee2e2; }
+.ret-add { display: flex; gap: 8px; margin-top: 8px; }
+.ret-add input { flex: 1; min-width: 0; height: 48px; font-size: 1.15rem; font-family: var(--font-mono); font-weight: 700; text-align: center; }
+.ret-add button { min-height: 48px; white-space: nowrap; }
+.ret-msg { font-size: 0.8rem; font-weight: 700; margin-top: 4px; }
+.ret-msg:empty { display: none; }
+.ret-msg.err { color: #b91c1c; }
+.ret-msg.warn { color: #92400e; }
+input.ret-total-input { background: #f1f5f9 !important; cursor: default; }
+.sobra-zero { margin-top: 6px; width: 100%; min-height: 40px; font-size: 0.82rem; }
+.ficha-warn { background: #fef3c7; border: 1px solid #f59e0b; color: #78350f; border-radius: 8px; padding: 10px 12px; font-size: 0.88rem; font-weight: 700; margin-bottom: 10px; }
+.ini-total { display: flex; justify-content: space-between; align-items: baseline; margin-top: 12px; padding: 10px 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; }
+.ini-total strong { font-family: var(--font-mono); font-size: 1.6rem; }
 </style>
 </head>
 <body class="auth-locked">
@@ -2505,7 +2526,7 @@ body.modal-open { overflow: hidden; }
       </nav>
 
       <div class="sidebar-footer">
-        <div>PIVETA PINTURAS v2.3</div>
+        <div>PIVETA PINTURAS v2.4</div>
         <div style="font-size: 0.68rem; color: #475569; margin-top: 2px;">Pintura Eletrostática a Pó</div>
       </div>
     </aside>
@@ -3515,16 +3536,18 @@ body.modal-open { overflow: hidden; }
 
         <div class="ficha-section">
           <h4>2. PESAGEM NA BALANÇA (KG)</h4>
+          <div class="ficha-warn" id="ficha-warn" role="alert" hidden></div>
           <div class="ficha-weights">
             <div class="form-group">
-              <label class="form-label" for="ficha-retirada">Retirada</label>
+              <label class="form-label" for="ficha-retirada">Retirada (total)</label>
               <input type="number" step="0.01" min="0" inputmode="decimal" id="ficha-retirada" class="form-control">
             </div>
             <div class="form-group">
               <label class="form-label" for="ficha-devolvida">Sobra devolvida</label>
-              <input type="number" step="0.01" min="0" inputmode="decimal" id="ficha-devolvida" class="form-control">
+              <input type="number" step="0.01" min="0" inputmode="decimal" id="ficha-devolvida" class="form-control" placeholder="pesar">
             </div>
           </div>
+          <div id="ficha-retbox"></div>
           <div class="ficha-net"><span id="ficha-liquido-label">Consumo líquido</span><strong id="ficha-liquido">0.00 kg</strong></div>
         </div>
 
@@ -3539,6 +3562,31 @@ body.modal-open { overflow: hidden; }
         <button type="button" class="btn btn-outline" onclick="App.fichaLabels()">Etiquetas</button>
         <button type="button" class="btn btn-outline" id="ficha-save" onclick="App.saveFicha(false)">Salvar</button>
         <button type="button" class="btn btn-success" id="ficha-advance" onclick="App.saveFicha(true)">Salvar e concluir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INICIAR OS (v2.4): lança a tinta retirada, somando quantas vezes precisar -->
+  <div class="modal-backdrop" id="modal-iniciar" role="dialog" aria-modal="true" aria-labelledby="ini-title">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="ini-title" style="font-family: var(--font-mono);">Iniciar OS</h3>
+          <div id="ini-sub" style="font-size: 0.8rem; color: #475569; margin-top: 2px;"></div>
+        </div>
+        <button type="button" class="btn-close-modal" aria-label="Fechar" onclick="App.closeModal('modal-iniciar')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="ini-id">
+        <div class="form-label" style="margin-bottom: 2px;">Tinta retirada do almoxarifado</div>
+        <div style="font-size: 0.78rem; color: #64748b;">Digite o peso que pegou e toque em Somar. Pegou mais depois? Some de novo.</div>
+        <div id="ini-retbox"></div>
+        <div class="ini-total"><span>Total retirado</span><strong><input type="number" id="ini-total" class="ret-total-hidden" hidden><span id="ini-total-txt">0.00</span> kg</strong></div>
+        <div class="ficha-warn" id="ini-warn" role="alert" hidden style="margin-top: 10px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="App.closeModal('modal-iniciar')">Cancelar</button>
+        <button type="button" class="btn btn-success" onclick="App.startOS()">Iniciar produção</button>
       </div>
     </div>
   </div>
@@ -4090,6 +4138,12 @@ const Inventory = {
     return Storage.get('paints') || [];
   },
 
+  // v2.4: listas na tela em ordem de código (10… pretos, 20… verdes…); empate pelo nome
+  getSorted() {
+    const cmp = (a, b) => String(a || '').trim().localeCompare(String(b || '').trim(), 'pt-BR', { numeric: true, sensitivity: 'base' });
+    return [...this.getAll()].sort((a, b) => cmp(a.code, b.code) || cmp(a.name, b.name));
+  },
+
   getById(id) {
     const paints = this.getAll();
     return paints.find(p => p.id === id);
@@ -4418,6 +4472,11 @@ const OS = {
     // Converte e calcula valores de pesagem (pintura + repinturas)
     osData.qtyRetiradaKg = parseFloat(osData.qtyRetiradaKg) || 0;
     osData.qtyDevolvidaKg = parseFloat(osData.qtyDevolvidaKg) || 0;
+    this.applyLists(osData);
+    // v2.4: iniciar pede retirada; concluir pede retirada e sobra pesada
+    const prevOrder = osData.id ? orders.find(o => o.id === osData.id) : null;
+    const prob = this.statusProblem(osData, prevOrder ? prevOrder.status : '');
+    if (prob) return { success: false, message: prob, problem: true };
     const parts = this.calc(osData);
     const consumoLiquido = parts.total;
     osData.qtyConsumoLiquidoKg = consumoLiquido;
@@ -4469,6 +4528,35 @@ const OS = {
    * Consumo da OS separado: pintura (retirada − sobra) + repinturas (mesma tinta, no máximo 2).
    * Mesma conta do servidor (orderConsumption em lib/core.js).
    */
+  // v2.4: com lista de retiradas, o total é a soma da lista (mesma regra do servidor)
+  applyLists(o) {
+    [['retiradas', 'qtyRetiradaKg'], ['rep1Retiradas', 'rep1RetKg'], ['rep2Retiradas', 'rep2RetKg']].forEach(([lk, tk]) => {
+      if (Array.isArray(o[lk]) && o[lk].length) o[tk] = Math.round(o[lk].reduce((s, e) => s + (parseFloat(e.kg) || 0), 0) * 100) / 100;
+    });
+    return o;
+  },
+
+  /* v2.4: o que falta para mudar de status (mesma regra do servidor: orderStatusProblem em lib/core.js).
+     Iniciar pede a retirada; concluir pede retirada e sobra pesada (0 kg vale), também em cada repintura. */
+  statusProblem(o, oldStatus) {
+    const n = (v) => parseFloat(v) || 0;
+    const sobra = (dev, ok) => ok === true || n(dev) > 0;
+    const st = o.status;
+    if (st === 'EM PRODUÇÃO' && (!oldStatus || oldStatus === 'AGUARDANDO' || oldStatus === 'CANCELADO') && n(o.qtyRetiradaKg) <= 0) {
+      return 'Para iniciar a OS, lance o peso da tinta retirada.';
+    }
+    if (st === 'CONCLUÍDO' && oldStatus !== 'CONCLUÍDO') {
+      if (n(o.qtyRetiradaKg) <= 0) return 'Para concluir a OS, lance o peso da tinta retirada.';
+      if (!sobra(o.qtyDevolvidaKg, o.sobraOk)) return 'Para concluir a OS, pese a sobra (ou toque em "Não sobrou nada").';
+      const reps = o.repintura ? (o.repintura2 ? [1, 2] : [1]) : [];
+      for (const i of reps) {
+        if (n(o['rep' + i + 'RetKg']) <= 0) return `Para concluir a OS, lance a retirada da ${i}ª repintura.`;
+        if (!sobra(o['rep' + i + 'DevKg'], o['rep' + i + 'SobraOk'])) return `Para concluir a OS, pese a sobra da ${i}ª repintura (ou toque em "Não sobrou nada").`;
+      }
+    }
+    return '';
+  },
+
   calc(o) {
     const n = (v) => parseFloat(v) || 0;
     const r2 = (x) => Math.round(x * 100) / 100;
@@ -4500,6 +4588,8 @@ const OS = {
     const orders = this.getAll();
     const idx = orders.findIndex(o => o.id === id);
     if (idx !== -1) {
+      const prob = this.statusProblem({ ...orders[idx], status: newStatus }, orders[idx].status);
+      if (prob) return { success: false, message: prob, problem: true };
       orders[idx].status = newStatus;
       orders[idx].updatedAt = new Date().toISOString();
       Storage.set('orders', orders);
@@ -4511,7 +4601,7 @@ const OS = {
   /**
    * Apontamento rápido de consumo de tinta diretamente pela interface
    */
-  apontarConsumo(id, retiradaKg, devolvidaKg) {
+  apontarConsumo(id, retiradaKg, devolvidaKg, extra) {
     const order = this.getById(id);
     if (!order) return { success: false, message: 'OS não encontrada.' };
 
@@ -4521,6 +4611,7 @@ const OS = {
 
     order.qtyRetiradaKg = ret;
     order.qtyDevolvidaKg = dev;
+    if (extra) { Object.assign(order, extra); this.applyLists(order); }
     const parts = this.calc(order);
     order.qtyConsumoLiquidoKg = parts.total;
     order.updatedAt = new Date().toISOString();
@@ -4555,7 +4646,7 @@ const OS = {
 
 const Reports = {
   getRealStockData() {
-    const paints = Inventory.getAll();
+    const paints = Inventory.getSorted();
     const orders = OS.getAll();
     const movements = Storage.get('movements') || [];
 
@@ -4735,6 +4826,7 @@ const PrintOS = {
     const tintaTipo = paint ? [paint.type, paint.finish].filter(Boolean).join(' · ') : '';
     const hex = Util.ralHex(code + ' ' + colorName);
     const kgv = (v) => { const x = parseFloat(v) || 0; return x > 0 ? `<strong>${x.toFixed(2).replace('.', ',')}</strong>` : '<span class="osp-blank"></span>'; };
+    const kgs = (v, ok) => (ok === true && !(parseFloat(v) > 0) ? '<strong>0,00</strong>' : kgv(v));   // sobra pesada = 0
     const box = (on, label) => `<div class="osp-chk"><span class="osp-bx">${on ? '✓' : ''}</span>${label}</div>`;
     const now = new Date();
     const printed = `${Util.pad(now.getDate())}/${Util.pad(now.getMonth() + 1)}/${now.getFullYear()} ${Util.pad(now.getHours())}:${Util.pad(now.getMinutes())}`;
@@ -4787,7 +4879,7 @@ const PrintOS = {
           <h3><span>2. PESAGEM DA TINTA (KG)</span><em>consumo = retirada − sobra</em></h3>
           <div class="osp-wg">
             <div><span class="osp-l">RETIRADA</span><p>${kgv(order.qtyRetiradaKg)} kg</p></div>
-            <div><span class="osp-l">SOBRA DEVOLVIDA</span><p>${kgv(order.qtyDevolvidaKg)} kg</p></div>
+            <div><span class="osp-l">SOBRA DEVOLVIDA</span><p>${kgs(order.qtyDevolvidaKg, order.sobraOk)} kg</p></div>
             <div class="tot"><span class="osp-l">CONSUMO</span><p>${kgv(parts.pintura)} kg</p></div>
           </div>
         </div>
@@ -4801,7 +4893,7 @@ const PrintOS = {
               const r = on ? order['rep' + i + 'RetKg'] : 0, d = on ? order['rep' + i + 'DevKg'] : 0;
               const c = i === 1 ? parts.rep1 : parts.rep2;
               const m = on ? String(order['rep' + i + 'Motivo'] || '').trim() : '';
-              return `<tr><td>${i}ª</td><td>${kgv(r)} kg</td><td>${kgv(d)} kg</td><td>${kgv(c)} kg</td><td>${m ? esc(m) : '<span class="osp-blank osp-blank-w"></span>'}</td></tr>`;
+              return `<tr><td>${i}ª</td><td>${kgv(r)} kg</td><td>${kgs(d, on && order['rep' + i + 'SobraOk'])} kg</td><td>${kgv(c)} kg</td><td>${m ? esc(m) : '<span class="osp-blank osp-blank-w"></span>'}</td></tr>`;
             }).join('')}</tbody>
           </table>
           <div class="osp-reptot">CONSUMO TOTAL DA OS (pintura + repintura): ${order.repintura ? kgv(parts.total) : '<span class="osp-blank"></span>'} kg</div>
@@ -5584,15 +5676,204 @@ const App = {
     $('ficha-chk-banho').checked = !!os.cleaningBanhoQuimico;
     $('ficha-colaborador').value = os.cleaningColaborador || '';
     $('ficha-datahora').value = os.cleaningDateTime || '';
-    $('ficha-retirada').value = kg(os.qtyRetiradaKg);
-    $('ficha-devolvida').value = kg(os.qtyDevolvidaKg);
-    this.repLoad('ficha', os);
+    const stockOf = () => { const p = os.paintId ? Inventory.getById(os.paintId) : null; return p ? parseFloat(p.stockKg) || 0 : null; };
+    this.retLoad('ficha-retirada', os.retiradas, os.qtyRetiradaKg, stockOf);
+    this.sobraSet('ficha-devolvida', os.qtyDevolvidaKg, os.sobraOk);
+    this.repLoad('ficha', os, stockOf);
+    this.fichaWarn('');
     const adv = $('ficha-advance');
     if (os.status === 'AGUARDANDO') { adv.style.display = ''; adv.textContent = 'Salvar e iniciar'; }
     else if (os.status === 'EM PRODUÇÃO') { adv.style.display = ''; adv.textContent = 'Salvar e concluir'; }
     else adv.style.display = 'none';
     this.recalcFicha();
     this.openModal('modal-ficha');
+  },
+
+  fichaWarn(msg) {
+    const w = document.getElementById('ficha-warn');
+    if (!w) return;
+    w.textContent = msg || '';
+    w.hidden = !msg;
+    if (!msg) return;
+    // leva o operador até o campo que falta
+    let target = 'ficha-devolvida';
+    if (/retirada da (\d)ª repintura/.test(msg)) target = 'ficha-rep' + RegExp.$1 + '-ret';
+    else if (/sobra da (\d)ª repintura/.test(msg)) target = 'ficha-rep' + RegExp.$1 + '-dev';
+    else if (/retirada/.test(msg)) target = 'ficha-retirada';
+    const st = this._ret && this._ret[target];
+    const el = st ? st.box.querySelector('.ret-new') : document.getElementById(target);
+    const field = document.getElementById(target) || w;
+    setTimeout(() => { field.scrollIntoView({ block: 'center', behavior: 'smooth' }); if (el) el.focus({ preventScroll: true }); }, 60);
+  },
+
+  /* ---------- Retiradas somadas (v2.4) ----------
+     O campo de retirada vira o TOTAL (só leitura) e ganha uma lista: o operador digita o peso que pegou e toca em Somar.
+     Pegou mais depois? Soma de novo. A lista vai junto na OS (retiradas / rep1Retiradas / rep2Retiradas). */
+  _ret: {},
+
+  retMount(key, host, onChange) {
+    const total = document.getElementById(key);
+    if (!total || !host || this._ret[key]) return;
+    const st = { list: [], base: 0, stock: () => null, onChange: onChange || (() => {}), total };
+    this._ret[key] = st;
+    total.readOnly = true;
+    total.tabIndex = -1;
+    total.classList.add('ret-total-input');
+    const box = document.createElement('div');
+    box.className = 'ret-box';
+    box.innerHTML = `<div class="ret-list"></div>
+      <div class="ret-add">
+        <input type="number" step="0.01" min="0" inputmode="decimal" class="form-control ret-new" placeholder="0,00 kg" aria-label="Peso de tinta retirado agora (kg)">
+        <button type="button" class="btn btn-primary ret-add-btn">+ Somar</button>
+      </div>
+      <div class="ret-msg" role="alert"></div>`;
+    host.appendChild(box);
+    st.box = box;
+    const inp = box.querySelector('.ret-new');
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); this.retAdd(key); } });
+    inp.addEventListener('input', (e) => { e.stopPropagation(); this.retMsg(key, ''); });
+    box.querySelector('.ret-add-btn').addEventListener('click', () => this.retAdd(key));
+    box.querySelector('.ret-list').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-i]');
+      if (!b) return;
+      st.list.splice(parseInt(b.dataset.i, 10), 1);
+      this.retRender(key);
+      this.retMsg(key, '');
+    });
+  },
+
+  retLoad(key, list, legacyTotal, stockFn) {
+    const st = this._ret[key];
+    if (!st) return;
+    st.list = Array.isArray(list) && list.length
+      ? list.map(e => ({ ...e, kg: parseFloat(e.kg) || 0 })).filter(e => e.kg > 0)
+      : ((parseFloat(legacyTotal) || 0) > 0 ? [{ kg: Math.round(parseFloat(legacyTotal) * 100) / 100, at: '', by: '', legacy: true }] : []);
+    st.stock = stockFn || (() => null);
+    st.box.querySelector('.ret-new').value = '';
+    this.retMsg(key, '');
+    this.retRender(key, true);
+    st.base = this.retTotal(key);
+  },
+
+  retTotal(key) {
+    const st = this._ret[key];
+    return st ? Math.round(st.list.reduce((s, e) => s + e.kg, 0) * 100) / 100 : 0;
+  },
+
+  retGet(key) {
+    const st = this._ret[key];
+    return st ? st.list.map(e => ({ ...e })) : [];
+  },
+
+  retAdd(key, quiet) {
+    const st = this._ret[key];
+    if (!st) return false;
+    const inp = st.box.querySelector('.ret-new');
+    const raw = String(inp.value || '').trim();
+    if (quiet && !raw) return true;
+    const v = Math.round((parseFloat(raw.replace(',', '.')) || 0) * 100) / 100;
+    if (!(v > 0)) { this.retMsg(key, 'Digite o peso que pegou (maior que zero).', 'err'); if (!quiet) inp.focus(); return false; }
+    const me = Auth.getCurrentUser();
+    st.list.push({ kg: v, at: new Date().toISOString(), by: (me && me.name) || '' });
+    inp.value = '';
+    this.retRender(key);
+    if (!quiet) inp.focus();
+    const saldo = st.stock();
+    if (saldo != null && this.retTotal(key) - st.base > saldo + 0.001) {
+      this.retMsg(key, `Atenção: passa do saldo da tinta no sistema (${kg(saldo)} kg). Confira a pesagem.`, 'warn');
+    } else this.retMsg(key, '');
+    return true;
+  },
+
+  // antes de salvar: um peso digitado e não somado entra na lista (o operador não perde o que digitou)
+  retFlush(prefix) {
+    return Object.keys(this._ret).filter(k => k.startsWith(prefix)).every(k => this.retAdd(k, true));
+  },
+
+  retMsg(key, msg, kind) {
+    const st = this._ret[key];
+    if (!st) return;
+    const m = st.box.querySelector('.ret-msg');
+    m.textContent = msg || '';
+    m.className = 'ret-msg' + (kind ? ' ' + kind : '');
+  },
+
+  retRender(key, silent) {
+    const st = this._ret[key];
+    if (!st) return;
+    const when = (iso) => {
+      const d = iso ? new Date(iso) : null;
+      return d && !isNaN(d) ? `${Util.pad(d.getDate())}/${Util.pad(d.getMonth() + 1)} ${Util.pad(d.getHours())}:${Util.pad(d.getMinutes())}` : '';
+    };
+    st.box.querySelector('.ret-list').innerHTML = st.list.map((e, i) => {
+      const info = e.legacy ? 'lançado antes' : [when(e.at), e.by].filter(Boolean).map(esc).join(' · ');
+      return `<div class="ret-row"><span>${i + 1}ª${info ? ' · ' + info : ''}</span><span><b>${kg(e.kg)} kg</b><button type="button" class="ret-del" data-i="${i}" aria-label="Apagar a ${i + 1}ª retirada">✕</button></span></div>`;
+    }).join('');
+    st.total.value = st.list.length ? kg(this.retTotal(key)) : '';
+    if (!silent) st.onChange();
+  },
+
+  /* Sobra: campo vazio = ainda não pesou; "Não sobrou nada" grava 0 kg pesado (sobraOk). */
+  sobraMount(id) {
+    const inp = document.getElementById(id);
+    if (!inp || inp.dataset.sobra) return;
+    inp.dataset.sobra = '1';
+    if (!inp.placeholder) inp.placeholder = 'pesar';
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn btn-sm btn-outline sobra-zero';
+    b.textContent = 'Não sobrou nada (0 kg)';
+    b.addEventListener('click', () => { inp.value = '0.00'; inp.dispatchEvent(new Event('input', { bubbles: true })); });
+    inp.insertAdjacentElement('afterend', b);
+  },
+
+  sobraSet(id, dev, ok) {
+    const inp = document.getElementById(id);
+    if (inp) inp.value = ((parseFloat(dev) || 0) > 0 || ok === true) ? kg(dev) : '';
+  },
+
+  sobraGet(id) {
+    const inp = document.getElementById(id);
+    const raw = inp ? String(inp.value || '').trim() : '';
+    return { kg: parseFloat(raw) || 0, ok: raw !== '' };
+  },
+
+  /* ---------- Iniciar OS (v2.4) ---------- */
+  openIniciar(id) {
+    const os = OS.getById(id);
+    if (!os) return;
+    const $ = (x) => document.getElementById(x);
+    const paint = os.paintId ? Inventory.getById(os.paintId) : null;
+    $('ini-id').value = os.id;
+    $('ini-title').textContent = `Iniciar ${os.osNumber || 'OS'}`;
+    $('ini-sub').textContent = `${paint && paint.code ? paint.code + ' · ' : ''}${os.paintName || (paint && paint.name) || 'Tinta não selecionada'}${paint ? ' · saldo ' + kg(paint.stockKg) + ' kg' : ''}`;
+    $('ini-warn').hidden = true;
+    this.retLoad('ini-total', os.retiradas, os.qtyRetiradaKg, () => (paint ? parseFloat(paint.stockKg) || 0 : null));
+    this.iniShowTotal();
+    this.openModal('modal-iniciar');
+    setTimeout(() => { const el = this._ret['ini-total'].box.querySelector('.ret-new'); if (el) el.focus(); }, 80);
+  },
+
+  iniShowTotal() {
+    document.getElementById('ini-total-txt').textContent = kg(this.retTotal('ini-total'));
+    if (this.retTotal('ini-total') > 0) document.getElementById('ini-warn').hidden = true;
+  },
+
+  startOS() {
+    const id = document.getElementById('ini-id').value;
+    const os = OS.getById(id);
+    if (!os) return;
+    const warn = document.getElementById('ini-warn');
+    if (!this.retFlush('ini-total')) return;
+    const total = this.retTotal('ini-total');
+    if (total <= 0) { warn.textContent = 'Lance o peso da tinta retirada para iniciar.'; warn.hidden = false; return; }
+    const res = OS.save({ ...os, status: 'EM PRODUÇÃO', retiradas: this.retGet('ini-total'), qtyRetiradaKg: total });
+    if (!res.success) { warn.textContent = res.message || 'Erro ao salvar.'; warn.hidden = false; return; }
+    this.closeModal('modal-iniciar');
+    this.renderCurrentView();
+    Inventory.checkLowStockAlerts();
+    this.showToast(`${os.osNumber}: EM PRODUÇÃO · ${kg(total)} kg retirados`, 'success');
+    if (res.warning) this.showToast(res.warning, 'warning');
   },
 
   fichaCleaningChanged(ev) {
@@ -5645,14 +5926,15 @@ const App = {
         <div class="rep-item-h"><span>${i}ª repintura <small>· mesma tinta da OS</small></span>${i === 2 ? `<button type="button" class="btn btn-sm btn-outline rep-del" id="${p}-rep2-del">Remover</button>` : ''}</div>
         <div class="ficha-weights">
           <div class="form-group">
-            <label class="form-label" for="${p}-rep${i}-ret">Retirada</label>
+            <label class="form-label" for="${p}-rep${i}-ret">Retirada (total)</label>
             <input type="number" step="0.01" min="0" inputmode="decimal" id="${p}-rep${i}-ret" class="form-control" placeholder="0,00">
           </div>
           <div class="form-group">
             <label class="form-label" for="${p}-rep${i}-dev">Sobra devolvida</label>
-            <input type="number" step="0.01" min="0" inputmode="decimal" id="${p}-rep${i}-dev" class="form-control" placeholder="0,00">
+            <input type="number" step="0.01" min="0" inputmode="decimal" id="${p}-rep${i}-dev" class="form-control" placeholder="pesar">
           </div>
         </div>
+        <div id="${p}-rep${i}-retbox"></div>
         <div class="form-group">
           <label class="form-label" for="${p}-rep${i}-mot">Motivo <small>(curto)</small></label>
           <input type="text" maxlength="40" id="${p}-rep${i}-mot" class="form-control" placeholder="Ex.: bolha, falha, mancha" autocomplete="off">
@@ -5676,6 +5958,10 @@ const App = {
     host.innerHTML = this.repHtml(p);
     host.dataset.ready = '1';
     const $ = (x) => document.getElementById(`${p}-${x}`);
+    [1, 2].forEach(i => {
+      this.retMount(`${p}-rep${i}-ret`, $(`rep${i}-retbox`), onChange);
+      this.sobraMount(`${p}-rep${i}-dev`);
+    });
     host.addEventListener('input', onChange);
     $('rep-on').addEventListener('change', (e) => {
       const on = e.target.checked;
@@ -5692,6 +5978,7 @@ const App = {
       const has = (parseFloat($('rep2-ret').value) || 0) > 0 || (parseFloat($('rep2-dev').value) || 0) > 0;
       if (has && !confirm('Remover a 2ª repintura?')) return;
       ['rep2-ret', 'rep2-dev', 'rep2-mot'].forEach(k => { $(k).value = ''; });
+      this.retLoad(`${p}-rep2-ret`, [], 0);
       this.repSetSecond(p, false);
       onChange();
     });
@@ -5706,29 +5993,36 @@ const App = {
     document.getElementById(`${p}-rep-add`).hidden = on;          // no máximo 2 repinturas
   },
 
-  repLoad(p, o) {
+  repLoad(p, o, stockFn) {
     o = o || {};
     const $ = (x) => document.getElementById(`${p}-${x}`);
     if (!$('rep-on')) return;
-    const v = (x) => ((parseFloat(x) || 0) > 0 ? kg(x) : '');
     $('rep-on').checked = !!o.repintura;
-    $('rep1-ret').value = v(o.rep1RetKg); $('rep1-dev').value = v(o.rep1DevKg); $('rep1-mot').value = o.rep1Motivo || '';
-    $('rep2-ret').value = v(o.rep2RetKg); $('rep2-dev').value = v(o.rep2DevKg); $('rep2-mot').value = o.rep2Motivo || '';
+    [1, 2].forEach(i => {
+      const on = !!o.repintura && (i === 1 || !!o.repintura2);
+      this.retLoad(`${p}-rep${i}-ret`, on ? o[`rep${i}Retiradas`] : [], on ? o[`rep${i}RetKg`] : 0, stockFn);
+      this.sobraSet(`${p}-rep${i}-dev`, on ? o[`rep${i}DevKg`] : 0, on && o[`rep${i}SobraOk`] === true);
+      $(`rep${i}-mot`).value = on ? (o[`rep${i}Motivo`] || '') : '';
+    });
     this.repSetOpen(p, !!o.repintura);
     this.repSetSecond(p, !!(o.repintura && o.repintura2));
   },
 
   repRead(p) {
     const $ = (x) => document.getElementById(`${p}-${x}`);
-    const empty = { repintura: false, repintura2: false, rep1RetKg: 0, rep1DevKg: 0, rep1Motivo: '', rep2RetKg: 0, rep2DevKg: 0, rep2Motivo: '' };
+    const empty = { repintura: false, repintura2: false, rep1RetKg: 0, rep1DevKg: 0, rep1Motivo: '', rep2RetKg: 0, rep2DevKg: 0, rep2Motivo: '',
+      rep1Retiradas: [], rep2Retiradas: [], rep1SobraOk: false, rep2SobraOk: false };
     if (!$('rep-on') || !$('rep-on').checked) return empty;
     const n = (x) => parseFloat($(x).value) || 0;
     const two = !$('rep2').hidden;
+    const s1 = this.sobraGet(`${p}-rep1-dev`), s2 = this.sobraGet(`${p}-rep2-dev`);
     return {
       repintura: true,
       repintura2: two,
-      rep1RetKg: n('rep1-ret'), rep1DevKg: n('rep1-dev'), rep1Motivo: $('rep1-mot').value.trim().slice(0, 40),
-      rep2RetKg: two ? n('rep2-ret') : 0, rep2DevKg: two ? n('rep2-dev') : 0, rep2Motivo: two ? $('rep2-mot').value.trim().slice(0, 40) : ''
+      rep1RetKg: n('rep1-ret'), rep1DevKg: s1.kg, rep1Motivo: $('rep1-mot').value.trim().slice(0, 40),
+      rep1Retiradas: this.retGet(`${p}-rep1-ret`), rep1SobraOk: s1.ok,
+      rep2RetKg: two ? n('rep2-ret') : 0, rep2DevKg: two ? s2.kg : 0, rep2Motivo: two ? $('rep2-mot').value.trim().slice(0, 40) : '',
+      rep2Retiradas: two ? this.retGet(`${p}-rep2-ret`) : [], rep2SobraOk: two ? s2.ok : false
     };
   },
 
@@ -5805,7 +6099,8 @@ const App = {
       if (os.status === 'AGUARDANDO') status = 'EM PRODUÇÃO';
       else if (os.status === 'EM PRODUÇÃO') status = 'CONCLUÍDO';
     }
-    if (status === 'CONCLUÍDO' && os.status !== 'CONCLUÍDO' && !confirm(`Marcar a ${os.osNumber} como CONCLUÍDA?`)) return;
+    if (!this.retFlush('ficha')) return;
+    const sobra = this.sobraGet('ficha-devolvida');
     const data = {
       ...os,
       status,
@@ -5814,18 +6109,22 @@ const App = {
       cleaningBanhoQuimico: document.getElementById('ficha-chk-banho').checked,
       cleaningColaborador: document.getElementById('ficha-colaborador').value.trim(),
       cleaningDateTime: document.getElementById('ficha-datahora').value.trim(),
-      qtyRetiradaKg: parseFloat(document.getElementById('ficha-retirada').value) || 0,
-      qtyDevolvidaKg: parseFloat(document.getElementById('ficha-devolvida').value) || 0,
+      qtyRetiradaKg: this.retTotal('ficha-retirada'),
+      retiradas: this.retGet('ficha-retirada'),
+      qtyDevolvidaKg: sobra.kg,
+      sobraOk: sobra.ok,
       ...this.repRead('ficha')
     };
+    const prob = OS.statusProblem(OS.applyLists({ ...data }), os.status);
+    if (prob) { this.fichaWarn(prob); return; }
+    if (status === 'CONCLUÍDO' && os.status !== 'CONCLUÍDO' && !confirm(`Marcar a ${os.osNumber} como CONCLUÍDA?`)) return;
     const res = OS.save(data);
-    if (!res.success) { this.showToast(res.message || 'Erro ao salvar.', 'danger'); return; }
+    if (!res.success) { if (res.problem) this.fichaWarn(res.message); else this.showToast(res.message || 'Erro ao salvar.', 'danger'); return; }
     this.closeModal('modal-ficha');
     this.renderCurrentView();
     Inventory.checkLowStockAlerts();
     this.showToast(`${os.osNumber} salva${status !== os.status ? ': ' + status : ''}.`, 'success');
     if (res.warning) this.showToast(res.warning, 'warning');
-    if (status === 'CONCLUÍDO' && os.status !== 'CONCLUÍDO' && confirm('OS concluída! Avisar o cliente pelo WhatsApp agora?')) this.openWhatsApp(id);
   },
 
   /* ==========================================================================
@@ -5936,7 +6235,7 @@ const App = {
      ESTOQUE DE TINTAS
      ========================================================================== */
   renderInventory() {
-    const paints = Inventory.getAll();
+    const paints = Inventory.getSorted();
     const search = (document.getElementById('search-paint-input')?.value || '').toLowerCase();
     
     let filtered = paints.filter(p => {
@@ -6160,12 +6459,15 @@ const App = {
   quickStatus(id, newStatus) {
     const os = OS.getById(id);
     if (!os) return;
+    // v2.4: iniciar pede a tinta retirada; concluir sem a pesagem abre a ficha no campo que falta
+    if (newStatus === 'EM PRODUÇÃO' && os.status !== 'EM PRODUÇÃO' && !((parseFloat(os.qtyRetiradaKg) || 0) > 0)) { this.openIniciar(id); return; }
+    const prob = OS.statusProblem({ ...os, status: newStatus }, os.status);
+    if (prob) { this.openFicha(id); this.fichaWarn(prob); return; }
     if (newStatus === 'CONCLUÍDO' && !confirm(`Marcar a ${os.osNumber} como CONCLUÍDA?`)) return;
     const res = OS.updateStatus(id, newStatus);
     if (res.success) {
       this.renderCurrentView();
       this.showToast(`${os.osNumber}: ${newStatus}`, 'success');
-      if (newStatus === 'CONCLUÍDO' && confirm('OS concluída! Avisar o cliente pelo WhatsApp agora?')) this.openWhatsApp(id);
     } else {
       this.showToast(res.message || 'Erro ao atualizar status.', 'danger');
     }
@@ -6268,6 +6570,11 @@ const App = {
     this.showToast('Dados da empresa salvos. Já valem para as próximas impressões.', 'success');
   },
 
+  osfStock() {
+    const p = Inventory.getById(document.getElementById('os-form-paint').value);
+    return p ? parseFloat(p.stockKg) || 0 : null;
+  },
+
   calcOSForm() {
     const parts = OS.calc({
       qtyRetiradaKg: document.getElementById('os-form-retirada').value,
@@ -6291,8 +6598,8 @@ const App = {
     document.getElementById('os-form-time').value = '15';
     document.getElementById('os-form-colaborador').value = Auth.getCurrentUser().name;
     document.getElementById('os-form-datetime-limpeza').value = '';
-    document.getElementById('os-form-retirada').value = '0.00';
-    document.getElementById('os-form-devolvida').value = '0.00';
+    this.retLoad('os-form-retirada', [], 0, () => this.osfStock());
+    this.sobraSet('os-form-devolvida', 0, false);
     document.getElementById('os-form-consumo-display').textContent = '0.00 kg';
     document.getElementById('os-form-pecas').value = '';
     this.repLoad('osf', {});
@@ -6327,10 +6634,10 @@ const App = {
     document.getElementById('os-form-colaborador').value = order.cleaningColaborador || '';
     document.getElementById('os-form-datetime-limpeza').value = order.cleaningDateTime || '';
     
-    document.getElementById('os-form-retirada').value = (parseFloat(order.qtyRetiradaKg) || 0).toFixed(2);
-    document.getElementById('os-form-devolvida').value = (parseFloat(order.qtyDevolvidaKg) || 0).toFixed(2);
+    this.retLoad('os-form-retirada', order.retiradas, order.qtyRetiradaKg, () => this.osfStock());
+    this.sobraSet('os-form-devolvida', order.qtyDevolvidaKg, order.sobraOk);
     document.getElementById('os-form-pecas').value = parseInt(order.qtyPecas, 10) > 0 ? parseInt(order.qtyPecas, 10) : '';
-    this.repLoad('osf', order);
+    this.repLoad('osf', order, () => this.osfStock());
     this.calcOSForm();
     
     document.getElementById('os-form-notes').value = order.notes || '';
@@ -6351,7 +6658,7 @@ const App = {
     const select = document.getElementById('os-form-paint');
     if (!select) return;
 
-    const paints = Inventory.getAll();
+    const paints = Inventory.getSorted();
     select.innerHTML = '<option value="">-- Selecione a Cor / Tinta --</option>' + 
       paints.map(p => {
         const isCritical = Inventory.isLow(p);
@@ -6370,8 +6677,9 @@ const App = {
     document.getElementById('apontamento-os-id').value = order.id;
     document.getElementById('apontamento-os-number-display').textContent = order.osNumber;
     document.getElementById('apontamento-paint-name-display').textContent = order.paintName || 'Tinta não definida';
-    document.getElementById('apontamento-retirada').value = (parseFloat(order.qtyRetiradaKg) || 0).toFixed(2);
-    document.getElementById('apontamento-devolvida').value = (parseFloat(order.qtyDevolvidaKg) || 0).toFixed(2);
+    const p = order.paintId ? Inventory.getById(order.paintId) : null;
+    this.retLoad('apontamento-retirada', order.retiradas, order.qtyRetiradaKg, () => (p ? parseFloat(p.stockKg) || 0 : null));
+    this.sobraSet('apontamento-devolvida', order.qtyDevolvidaKg, order.sobraOk);
     
     this.recalcApontamentoLiquido();
     this.openModal('modal-apontamento-rapido');
@@ -6386,10 +6694,12 @@ const App = {
 
   saveApontamentoRapido() {
     const id = document.getElementById('apontamento-os-id').value;
-    const ret = parseFloat(document.getElementById('apontamento-retirada').value) || 0;
-    const dev = parseFloat(document.getElementById('apontamento-devolvida').value) || 0;
+    if (!this.retFlush('apontamento')) return;
+    const ret = this.retTotal('apontamento-retirada');
+    const sob = this.sobraGet('apontamento-devolvida');
+    const dev = sob.kg;
 
-    const result = OS.apontarConsumo(id, ret, dev);
+    const result = OS.apontarConsumo(id, ret, dev, { retiradas: this.retGet('apontamento-retirada'), sobraOk: sob.ok });
     if (result.success) {
       this.closeModal('modal-apontamento-rapido');
       this.renderCurrentView();
@@ -6407,7 +6717,7 @@ const App = {
       return;
     }
 
-    const paints = Inventory.getAll();
+    const paints = Inventory.getSorted();
     const select = document.getElementById('mov-paint-select');
     select.innerHTML = paints.map(p => `<option value="${esc(p.id)}" ${p.id === paintId ? 'selected' : ''}>${esc(p.code)} - ${esc(p.name)} (Atual: ${kg(p.stockKg)} kg)</option>`).join('');
 
@@ -6523,7 +6833,13 @@ const App = {
     if (retInput && devInput) {
       retInput.addEventListener('input', () => this.calcOSForm());
       devInput.addEventListener('input', () => this.calcOSForm());
+      // v2.4: retiradas somadas e botão "Não sobrou nada"
+      this.retMount('os-form-retirada', retInput.closest('.pesagem-card'), () => this.calcOSForm());
+      this.sobraMount('os-form-devolvida');
     }
+    this.retMount('ficha-retirada', document.getElementById('ficha-retbox'), () => this.recalcFicha());
+    this.sobraMount('ficha-devolvida');
+    this.retMount('ini-total', document.getElementById('ini-retbox'), () => this.iniShowTotal());
     // Repintura (v2.3)
     this.repMount('osf', () => this.calcOSForm());
     this.repMount('ficha', () => this.recalcFicha());
@@ -6534,6 +6850,8 @@ const App = {
     if (apRet && apDev) {
       apRet.addEventListener('input', () => this.recalcApontamentoLiquido());
       apDev.addEventListener('input', () => this.recalcApontamentoLiquido());
+      this.retMount('apontamento-retirada', apRet.closest('.form-group'), () => this.recalcApontamentoLiquido());
+      this.sobraMount('apontamento-devolvida');
     }
 
     // Auto-preenchimento de temperatura e tempo ao trocar a tinta na OS
@@ -6557,6 +6875,8 @@ const App = {
         e.preventDefault();
         const clientSelect = document.getElementById('os-form-client');
         const paintSelect = document.getElementById('os-form-paint');
+        if (!this.retFlush('os')) return;
+        const sobraF = this.sobraGet('os-form-devolvida');
 
         const osData = {
           id: document.getElementById('os-form-id').value || undefined,
@@ -6576,8 +6896,10 @@ const App = {
           cleaningBanhoQuimico: document.getElementById('chk-limpeza-banho').checked,
           cleaningColaborador: document.getElementById('os-form-colaborador').value,
           cleaningDateTime: document.getElementById('os-form-datetime-limpeza').value,
-          qtyRetiradaKg: parseFloat(document.getElementById('os-form-retirada').value) || 0,
-          qtyDevolvidaKg: parseFloat(document.getElementById('os-form-devolvida').value) || 0,
+          qtyRetiradaKg: this.retTotal('os-form-retirada'),
+          retiradas: this.retGet('os-form-retirada'),
+          qtyDevolvidaKg: sobraF.kg,
+          sobraOk: sobraF.ok,
           ...this.repRead('osf'),
           qtyPecas: Math.max(0, Math.min(999, parseInt(document.getElementById('os-form-pecas').value, 10) || 0)),
           notes: document.getElementById('os-form-notes').value

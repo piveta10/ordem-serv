@@ -16,7 +16,17 @@ Sistema web para gestão operacional de pintura eletrostática a pó, controle d
 
 ---
 
-### 🆕 Novidades da versão 2.3 (07/12/2026)
+### 🆕 Novidades da versão 2.4 (10/12/2026)
+
+- **Iniciar OS pede a tinta retirada:** ao tocar em **Iniciar**, abre uma janela para lançar o peso que o operador pegou. Pegou mais depois? Digita o peso e toca em **+ Somar** de novo (na ficha também). Cada retirada fica com hora e nome de quem lançou; um lançamento errado pode ser apagado no ✕. Se a soma passar do saldo da tinta, aparece um aviso.
+- **Concluir pede a sobra pesada:** a OS só conclui com a sobra pesada. Se não sobrou nada, toque em **Não sobrou nada (0 kg)**. Sem isso, a OS fica em produção e a ficha abre mostrando o que falta. Vale também para cada repintura.
+- **Sem pergunta do WhatsApp ao concluir:** a OS conclui direto. Para avisar o cliente, use o botão verde do WhatsApp no cartão ou o menu ⋯.
+- **Tintas em ordem de código** (10… pretos, 20… verdes…) no Relatório de Estoque, na lista da OS, na tela de Estoque e na movimentação manual. O painel continua mostrando primeiro as tintas mais perto de acabar.
+- OS antigas continuam iguais: a retirada que já existia aparece como "lançado antes".
+
+---
+
+### Novidades da versão 2.3 (07/12/2026)
 
 - **Repintura:** na ficha da OS (e no formulário completo) há o bloco **3. Repintura**. Marque "Houve repintura", pese a retirada e a sobra e escreva um motivo curto. Pode lançar até **2 repinturas**, sempre da mesma tinta da OS. O estoque baixa o **consumo total** (pintura + repintura); no histórico do estoque a repintura aparece em linha própria. O cartão da OS mostra o selo **Repintura**.
 - **Folha da OS (A4):** nova tabela de repintura (retirada, sobra, consumo, motivo) com linhas em branco para escrever à mão. Continua em **1 página**.
