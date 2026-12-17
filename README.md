@@ -16,7 +16,19 @@ Sistema web para gestão operacional de pintura eletrostática a pó, controle d
 
 ---
 
-### 🆕 Novidades da versão 2.4 (10/12/2026)
+### 🆕 Novidades da versão 2.5 (17/12/2026)
+
+- **Extrato por tinta:** em **Estoque Real & Relatório**, toque em uma tinta para ver só as entradas e saídas dela: compras com nota, retiradas, sobras e repinturas com o número da OS, quem lançou e o saldo depois de cada linha. Dá para filtrar (Compras, OS, Ajustes), escolher o período, exportar para Excel e imprimir. Tocar no número abre a OS. ADM e operador podem ver.
+- **Nº da nota** (opcional) ao lançar entrada de tinta. Entradas antigas mostram a observação digitada na época.
+- **Saldo pode ficar negativo:** se a retirada passar do saldo, o estoque fica negativo em vez de travar em zero. Assim a sobra volta certa. Saldo negativo quer dizer que falta lançar uma entrada ou conferir a pesagem.
+- **Mesma OS em dois aparelhos:** as retiradas dos dois são somadas. Se os dois mudarem o mesmo campo, o segundo recebe um aviso para conferir e lançar de novo.
+- **Cadastro da tinta:** salvar o cadastro não mexe mais no saldo, a não ser que o ADM mude o número; nesse caso entra no histórico como ajuste.
+- **OS sem tinta não inicia**, porque o estoque não teria de onde baixar.
+- O ajuste de inventário agora aceita 0 kg.
+
+---
+
+### Novidades da versão 2.4 (10/12/2026)
 
 - **Iniciar OS pede a tinta retirada:** ao tocar em **Iniciar**, abre uma janela para lançar o peso que o operador pegou. Pegou mais depois? Digita o peso e toca em **+ Somar** de novo (na ficha também). Cada retirada fica com hora e nome de quem lançou; um lançamento errado pode ser apagado no ✕. Se a soma passar do saldo da tinta, aparece um aviso.
 - **Concluir pede a sobra pesada:** a OS só conclui com a sobra pesada. Se não sobrou nada, toque em **Não sobrou nada (0 kg)**. Sem isso, a OS fica em produção e a ficha abre mostrando o que falta. Vale também para cada repintura.

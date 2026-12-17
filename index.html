@@ -2334,6 +2334,25 @@ body.modal-open { overflow: hidden; }
 @media screen { #print-area { display: none !important; } }
 @media print { .osp, .osp * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 
+/* ---------- v2.5: extrato por tinta ---------- */
+#extrato-panel[hidden], #relatorio-panel[hidden], #extrato-datas[hidden], #mov-nf-group[hidden] { display: none; }
+.ext-body { padding: 16px 20px 12px; }
+.ext-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.ext-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; font-size: 0.82rem; color: #475569; }
+.ext-card b { display: block; font-size: 1.25rem; color: #0f172a; font-family: var(--font-mono); white-space: nowrap; }
+.ext-card .in, .ext-in { color: #047857 !important; }
+.ext-card .out, .ext-out { color: #b91c1c !important; }
+.ext-filters { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin-top: 14px; }
+.ext-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ext-chips [aria-pressed="true"] { background: var(--primary-light); border-color: var(--primary); color: #713f12; }
+.ext-period { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: #475569; }
+.ext-period .form-control { width: auto; }
+.ext-num { text-align: right; font-family: var(--font-mono); white-space: nowrap; }
+.ext-note { font-size: 0.78rem; color: #64748b; }
+.ext-link { background: none; border: 0; padding: 4px 0; font: inherit; font-weight: 700; color: #1d4ed8; text-decoration: underline; cursor: pointer; text-align: left; }
+#report-stock-table-body tr { cursor: pointer; }
+@media (max-width: 992px) { #extrato-body .ext-empty { display: none; } #extrato-body .ext-num { text-align: left; } }
+
 /* ---------- v2.4: retiradas somadas + sobra pesada ---------- */
 .ret-box { margin-top: 8px; text-align: left; width: 100%; }
 .ret-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 2px; border-bottom: 1px solid #e2e8f0; font-size: 0.85rem; color: #334155; }
@@ -2526,7 +2545,7 @@ input.ret-total-input { background: #f1f5f9 !important; cursor: default; }
       </nav>
 
       <div class="sidebar-footer">
-        <div>PIVETA PINTURAS v2.4</div>
+        <div>PIVETA PINTURAS v2.5</div>
         <div style="font-size: 0.68rem; color: #475569; margin-top: 2px;">Pintura Eletrostática a Pó</div>
       </div>
     </aside>
@@ -2811,11 +2830,54 @@ input.ret-total-input { background: #f1f5f9 !important; cursor: default; }
              VIEW 5: RELATÓRIOS (ESTOQUE REAL DE TINTAS & EXPORTAÇÃO)
              ==================================================================== -->
         <section id="view-relatorios" class="view-section">
-          <div class="panel">
+          <!-- v2.5: extrato de uma tinta (abre ao tocar na linha do relatório) -->
+          <div class="panel" id="extrato-panel" hidden>
+            <div class="panel-header">
+              <div>
+                <button type="button" class="btn btn-sm btn-outline" onclick="App.closeExtrato()">← Voltar ao relatório geral</button>
+                <h3 class="panel-title" id="extrato-title" style="margin-top: 10px;"></h3>
+              </div>
+              <div class="panel-tools">
+                <button type="button" class="btn btn-outline" onclick="Reports.exportLedgerCSV()">Excel (CSV)</button>
+                <button type="button" class="btn btn-secondary" onclick="Reports.printLedger()">Imprimir</button>
+              </div>
+            </div>
+            <div class="ext-body">
+              <div class="ext-cards" id="extrato-cards"></div>
+              <div class="ext-filters">
+                <div class="ext-chips" id="extrato-chips" role="group" aria-label="Mostrar">
+                  <button type="button" class="btn btn-sm btn-outline" data-g="">Tudo</button>
+                  <button type="button" class="btn btn-sm btn-outline" data-g="compra">Compras</button>
+                  <button type="button" class="btn btn-sm btn-outline" data-g="os">OS</button>
+                  <button type="button" class="btn btn-sm btn-outline" data-g="ajuste">Ajustes</button>
+                </div>
+                <label class="ext-period">Período
+                  <select id="extrato-periodo" class="form-control">
+                    <option value="tudo">Tudo</option>
+                    <option value="mes">Este mês</option>
+                    <option value="anterior">Mês passado</option>
+                    <option value="datas">Escolher datas</option>
+                  </select>
+                </label>
+                <span id="extrato-datas" class="ext-period" hidden>
+                  <input type="date" id="extrato-de" class="form-control" aria-label="De">
+                  até <input type="date" id="extrato-ate" class="form-control" aria-label="Até">
+                </span>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead><tr><th>Data</th><th>Movimento</th><th>OS ou nota</th><th>Quem</th><th style="text-align: right;">Entrou</th><th style="text-align: right;">Saiu</th><th style="text-align: right;">Saldo</th></tr></thead>
+                <tbody id="extrato-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel" id="relatorio-panel">
             <div class="panel-header">
               <div class="panel-title-area">
                 <h3 class="panel-title">Relatório de Estoque de Tinta Real</h3>
-                <span class="panel-subtitle">Visão consolidada de saldo físico real, consumo em produção e entradas</span>
+                <span class="panel-subtitle">Toque em uma tinta para ver as entradas e saídas dela</span>
               </div>
               <div class="panel-tools">
                 <button class="btn btn-outline" onclick="Reports.exportCSV()">
@@ -3196,7 +3258,7 @@ input.ret-total-input { background: #f1f5f9 !important; cursor: default; }
 
         <div class="form-group" style="margin-bottom: 14px;">
           <label class="form-label">Tipo de Movimentação:</label>
-          <select id="mov-type-select" class="form-control">
+          <select id="mov-type-select" class="form-control" onchange="document.getElementById('mov-nf-group').hidden = this.value !== 'ENTRADA'">
             <option value="ENTRADA">Entrada (Compra / Nota Fiscal Fornecedor)</option>
             <option value="SAIDA_MANUAL">Saída Avulsa / Descarte / Perda</option>
             <option value="AJUSTE">Ajuste de Balanço / Inventário Físico</option>
@@ -3208,9 +3270,14 @@ input.ret-total-input { background: #f1f5f9 !important; cursor: default; }
           <input type="number" step="0.01" id="mov-qty" class="form-control" placeholder="0.00" style="font-size: 1.2rem; font-weight: bold;">
         </div>
 
+        <div class="form-group" id="mov-nf-group" style="margin-bottom: 14px;">
+          <label class="form-label" for="mov-nf">Nº da nota (opcional):</label>
+          <input type="text" id="mov-nf" class="form-control" maxlength="60" placeholder="Ex: 45890">
+        </div>
+
         <div class="form-group">
-          <label class="form-label">Número da NF ou Justificativa:</label>
-          <input type="text" id="mov-notes" class="form-control" placeholder="Ex: NF 45890 - Compra Coral / Weg">
+          <label class="form-label" for="mov-notes">Observação / Justificativa (opcional):</label>
+          <input type="text" id="mov-notes" class="form-control" placeholder="Ex: Compra Coral / Weg">
         </div>
       </div>
       <div class="modal-footer">
@@ -4158,7 +4225,19 @@ const Inventory = {
     if (paintData.id) {
       const idx = paints.findIndex(p => p.id === paintData.id);
       if (idx !== -1) {
+        const before = Math.round((parseFloat(paints[idx].stockKg) || 0) * 100) / 100;
         paints[idx] = { ...paints[idx], ...paintData, updatedAt: new Date().toISOString() };
+        const after = Math.round((parseFloat(paints[idx].stockKg) || 0) * 100) / 100;
+        // v2.5: saldo mudado pelo cadastro também entra no histórico
+        if (Math.abs(after - before) > 0.001) {
+          const movements = Storage.get('movements') || [];
+          movements.unshift({
+            id: 'mov-' + Util.uid(), date: Util.now(), paintId: paints[idx].id, paintName: paints[idx].name,
+            type: 'AJUSTE', qtyKg: Math.max(0, after), previousStockKg: before, resultingStockKg: after,
+            user: Auth.getCurrentUser().name, osNumber: '', notes: 'Saldo corrigido no cadastro da tinta'
+          });
+          Storage.set('movements', movements);
+        }
       } else {
         paints.push(paintData);
       }
@@ -4190,7 +4269,7 @@ const Inventory = {
   /**
    * Movimentação manual de estoque (Exclusivo Administrador - Item 11)
    */
-  addManualMovement(type, paintId, qtyKg, notes = '') {
+  addManualMovement(type, paintId, qtyKg, notes = '', nfNumber = '') {
     if (!Auth.isAdmin()) {
       return {
         success: false,
@@ -4199,7 +4278,7 @@ const Inventory = {
     }
 
     qtyKg = parseFloat(qtyKg);
-    if (isNaN(qtyKg) || qtyKg <= 0) {
+    if (isNaN(qtyKg) || qtyKg < 0 || (qtyKg === 0 && type !== 'AJUSTE')) {
       return { success: false, message: 'Informe uma quantidade válida em KG maior que zero.' };
     }
 
@@ -4224,7 +4303,7 @@ const Inventory = {
       newStock = qtyKg;
     }
 
-    paints[paintIndex].stockKg = Math.max(0, parseFloat(newStock.toFixed(2)));
+    paints[paintIndex].stockKg = parseFloat(newStock.toFixed(2));
     Storage.set('paints', paints);
 
     // Registra histórico
@@ -4242,6 +4321,7 @@ const Inventory = {
       osNumber: '',
       notes: notes || `Movimentação manual tipo ${type} por ${currentUser.name}`
     };
+    if (type === 'ENTRADA' && String(nfNumber || '').trim()) movement.nfNumber = String(nfNumber).trim().slice(0, 60);
 
     const movements = Storage.get('movements') || [];
     movements.unshift(movement);
@@ -4267,8 +4347,9 @@ const Inventory = {
     // Se houve alteração no consumo aplicado
     if (Math.abs(delta) > 0.0001) {
       const currentStock = paints[idx].stockKg || 0;
-      const updatedStock = Math.max(0, parseFloat((currentStock - delta).toFixed(2)));
-      insufficient = (currentStock - delta) < -0.0001;
+      // v2.5: o saldo pode ficar negativo (falta lançar entrada); antes travava em zero e a sobra voltava a mais
+      const updatedStock = parseFloat((currentStock - delta).toFixed(2));
+      insufficient = delta > 0 && updatedStock < 0;
       paints[idx].stockKg = updatedStock;
       Storage.set('paints', paints);
 
@@ -4520,7 +4601,7 @@ const OS = {
 
     return {
       success: true, order: osData,
-      warning: usage && usage.insufficient ? 'Atenção: consumo maior que o saldo em estoque: saldo zerado. Confira a pesagem.' : ''
+      warning: usage && usage.insufficient ? 'Atenção: a retirada passou do saldo. O estoque desta tinta ficou negativo: confira a pesagem ou peça ao ADM para lançar a entrada.' : ''
     };
   },
 
@@ -4542,7 +4623,11 @@ const OS = {
     const n = (v) => parseFloat(v) || 0;
     const sobra = (dev, ok) => ok === true || n(dev) > 0;
     const st = o.status;
-    if (st === 'EM PRODUÇÃO' && (!oldStatus || oldStatus === 'AGUARDANDO' || oldStatus === 'CANCELADO') && n(o.qtyRetiradaKg) <= 0) {
+    const starting = st === 'EM PRODUÇÃO' && (!oldStatus || oldStatus === 'AGUARDANDO' || oldStatus === 'CANCELADO');
+    if (starting && (!o.paintId || !Inventory.getById(o.paintId))) {
+      return 'Esta OS está sem tinta. Escolha a tinta em "Editar" antes de iniciar, senão o estoque não baixa.';
+    }
+    if (starting && n(o.qtyRetiradaKg) <= 0) {
       return 'Para iniciar a OS, lance o peso da tinta retirada.';
     }
     if (st === 'CONCLUÍDO' && oldStatus !== 'CONCLUÍDO') {
@@ -4630,7 +4715,7 @@ const OS = {
 
     return {
       success: true, order,
-      warning: usage && usage.insufficient ? 'Atenção: consumo maior que o saldo em estoque: saldo zerado. Confira a pesagem.' : ''
+      warning: usage && usage.insufficient ? 'Atenção: a retirada passou do saldo. O estoque desta tinta ficou negativo: confira a pesagem ou peça ao ADM para lançar a entrada.' : ''
     };
   }
 };
@@ -4670,6 +4755,121 @@ const Reports = {
         statusEstoque: isLowStock ? 'BAIXO (no mínimo)' : 'NORMAL'
       };
     });
+  },
+
+  /* v2.5: extrato de UMA tinta. Linhas na ordem em que aconteceram, com o saldo depois de cada uma.
+     Se o saldo gravado não bate com a movimentação (mudança antiga pelo cadastro, saldo travado em zero),
+     entra uma linha "Ajuste sem registro" para a conta fechar. */
+  getPaintLedger(paintId, de = '', ate = '', group = '') {
+    const paint = Inventory.getById(paintId);
+    if (!paint) return null;
+    const r2 = (x) => Math.round((parseFloat(x) || 0) * 100) / 100;
+    const movs = (Storage.get('movements') || []).filter(m => m.paintId === paintId).reverse();
+    const orders = {};
+    OS.getAll().forEach(o => { orders[o.osNumber] = o.id; });
+    const stock = r2(paint.stockKg);
+    const opening = movs.length ? r2(movs[0].previousStockKg) : stock;
+    let bal = opening;
+    const all = [];
+    const push = (row, diff) => {
+      bal = r2(bal + diff);
+      all.push({ ...row, inKg: diff > 0 ? r2(diff) : 0, outKg: diff < 0 ? r2(-diff) : 0, balance: bal });
+    };
+    const gap = (date, target, label) => {
+      const diff = r2(target - bal);
+      if (Math.abs(diff) > 0.005) push({ date, group: 'ajuste', label, ref: '', user: '', notes: '' }, diff);
+    };
+    movs.forEach(m => {
+      const date = String(m.date || '');
+      const q = r2(m.qtyKg), notes = String(m.notes || '');
+      gap(date, r2(m.previousStockKg), 'Ajuste sem registro');
+      const row = { date, user: m.user || '', ref: m.osNumber || '', osId: orders[m.osNumber] || '', notes: '' };
+      if (m.type === 'ENTRADA') {
+        const auto = /^Movimentação manual tipo/.test(notes);
+        push({ ...row, group: 'compra', label: 'Compra', ref: m.nfNumber ? 'NF ' + String(m.nfNumber).replace(/^\s*nf\s*[-:]?\s*/i, '') : (auto ? '' : notes), notes: m.nfNumber && !auto ? notes : '' }, q);
+      } else if (m.type === 'SAIDA_OS') {
+        push({ ...row, group: 'os', label: /^Repintura/.test(notes) ? 'Repintura' : 'Retirada para pintura' }, -q);
+      } else if (m.type === 'DEVOLUCAO_OS') {
+        const zero = /atual: 0\.00 kg/.test(notes);
+        push({ ...row, group: 'os', label: zero ? 'Estorno da OS' : (/^Repintura/.test(notes) ? 'Sobra da repintura' : 'Sobra devolvida') }, q);
+      } else if (m.type === 'SAIDA_MANUAL') {
+        push({ ...row, group: 'ajuste', label: 'Saída avulsa', notes: /^Movimentação manual tipo/.test(notes) ? '' : notes }, -q);
+      } else {
+        push({ ...row, group: 'ajuste', label: 'Ajuste de saldo', notes: /^Movimentação manual tipo/.test(notes) ? '' : notes }, r2(m.resultingStockKg) - bal);
+      }
+      gap(date, r2(m.resultingStockKg), 'Ajuste: saldo estava travado em zero');
+    });
+    const upd = paint.updatedAt ? new Date(paint.updatedAt) : null;
+    const updTxt = upd && !isNaN(upd) ? `${upd.getFullYear()}-${Util.pad(upd.getMonth() + 1)}-${Util.pad(upd.getDate())}` : '';
+    const last = all.length ? all[all.length - 1].date : '';
+    gap(updTxt && updTxt >= last.slice(0, 10) ? updTxt : last, stock, 'Ajuste sem registro');
+
+    const day = (r) => r.date.slice(0, 10);
+    const before = all.filter(r => de && day(r) < de);
+    const rows = all.filter(r => (!de || day(r) >= de) && (!ate || day(r) <= ate));
+    const start = before.length ? before[before.length - 1].balance : opening;
+    const sum = (g, k) => r2(rows.filter(r => r.group === g).reduce((s, r) => s + r[k], 0));
+    return {
+      paint, opening: start, closing: rows.length ? rows[rows.length - 1].balance : start,
+      bought: sum('compra', 'inKg'), used: r2(sum('os', 'outKg') - sum('os', 'inKg')), adjust: r2(sum('ajuste', 'inKg') - sum('ajuste', 'outKg')),
+      rows: rows.filter(r => !group || r.group === group).reverse(), total: rows.length
+    };
+  },
+
+  brDate(d) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})(.*)$/.exec(String(d || ''));
+    return m ? `${m[3]}/${m[2]}/${m[1]}${m[4]}` : String(d || '-');
+  },
+  brKg(v) { return kg(v).replace('.', ',').replace(/^-/, '−'); },
+
+  exportLedgerCSV() {
+    const L = App.extratoData();
+    if (!L) return;
+    const cell = (v, n) => {
+      let t = String(v ?? '');
+      if (!n && /^[=+\-@\t\r]/.test(t)) t = "'" + t;
+      return '"' + t.replace(/"/g, '""') + '"';
+    };
+    const num = (v) => kg(v).replace('.', ',');
+    let csv = [`Tinta`, `${L.paint.code || ''} ${L.paint.name || ''}`].map(x => cell(x)).join(';') + '\n';
+    csv += [cell('Período'), cell(App.extratoPeriodoTxt())].join(';') + '\n';
+    csv += [cell('Saldo inicial (KG)'), cell(num(L.opening), 1)].join(';') + '\n\n';
+    csv += 'Data;Movimento;OS ou nota;Quem;Entrou (KG);Saiu (KG);Saldo (KG);Observação\n';
+    L.rows.slice().reverse().forEach(r => {
+      csv += [cell(this.brDate(r.date)), cell(r.label), cell(r.ref), cell(r.user), cell(r.inKg ? num(r.inKg) : '', 1),
+        cell(r.outKg ? num(r.outKg) : '', 1), cell(num(r.balance), 1), cell(r.notes)].join(';') + '\n';
+    });
+    const url = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: 'text/csv;charset=utf-8;' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `extrato_tinta_${String(L.paint.code || 'sem-codigo').replace(/[^A-Za-z0-9_-]+/g, '-')}_${Util.today()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  },
+
+  printLedger() {
+    const L = App.extratoData();
+    if (!L) return;
+    const w = window.open('', '_blank');
+    if (!w) { alert('Por favor, permita pop-ups para imprimir o extrato.'); return; }
+    const K = (v) => this.brKg(v);
+    w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><title>Extrato da tinta ${esc(L.paint.code)} - Piveta</title><style>
+      @page { size: A4; margin: 12mm; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { font-family: Arial, sans-serif; color: #000; font-size: 10pt; margin: 0; }
+      h1 { font-size: 15pt; margin: 0; } .sub { color: #444; margin: 4px 0 12px; font-size: 9pt; }
+      .tot { display: flex; gap: 8px; margin-bottom: 12px; } .tot div { flex: 1; border: 1px solid #000; border-radius: 5px; padding: 7px 9px; font-size: 8.5pt; } .tot b { display: block; font-size: 12.5pt; margin-top: 3px; }
+      table { width: 100%; border-collapse: collapse; } thead { display: table-header-group; } tr { page-break-inside: avoid; }
+      th, td { border: 1px solid #ccc; padding: 5px 7px; text-align: left; font-size: 9pt; } th { background: #f1f5f9; }
+      .n { text-align: right; white-space: nowrap; } small { color: #555; }
+    </style></head><body>
+      <h1>Extrato da tinta ${esc(L.paint.code)} · ${esc(L.paint.name)}</h1>
+      <div class="sub">Piveta Pinturas Industriais · Período: ${esc(App.extratoPeriodoTxt())}${App.extratoGroupTxt() ? ' · Mostrando: ' + esc(App.extratoGroupTxt()) : ''} · Emitido em ${this.brDate(Util.now())} por ${esc(Auth.getCurrentUser().name)}</div>
+      <div class="tot"><div>Saldo inicial<b>${K(L.opening)} kg</b></div><div>Comprado<b>${K(L.bought)} kg</b></div><div>Usado em OS<b>${K(L.used)} kg</b></div>${L.adjust ? `<div>Ajustes<b>${K(L.adjust)} kg</b></div>` : ''}<div>${App.extratoFimTxt()}<b>${K(L.closing)} kg</b></div></div>
+      <table><thead><tr><th>Data</th><th>Movimento</th><th>OS ou nota</th><th>Quem</th><th class="n">Entrou</th><th class="n">Saiu</th><th class="n">Saldo</th></tr></thead><tbody>
+      ${L.rows.slice().reverse().map(r => `<tr><td>${esc(this.brDate(r.date))}</td><td>${esc(r.label)}${r.notes ? `<br><small>${esc(r.notes)}</small>` : ''}</td><td>${esc(r.ref)}</td><td>${esc(r.user)}</td><td class="n">${r.inKg ? K(r.inKg) : ''}</td><td class="n">${r.outKg ? K(r.outKg) : ''}</td><td class="n"><b>${K(r.balance)}</b></td></tr>`).join('') || '<tr><td colspan="7">Nenhuma movimentação.</td></tr>'}
+      </tbody></table><script>window.onload = function () { window.print(); };<\/script></body></html>`);
+    w.document.close();
   },
 
   exportCSV() {
@@ -5376,6 +5576,7 @@ const App = {
 
   switchView(viewName) {
     this.currentView = viewName;
+    this._extrato = null;                            // o menu sempre abre o relatório geral
     this.closeSidebar();
     window.scrollTo(0, 0);
     
@@ -5686,6 +5887,7 @@ const App = {
     else if (os.status === 'EM PRODUÇÃO') { adv.style.display = ''; adv.textContent = 'Salvar e concluir'; }
     else adv.style.display = 'none';
     this.recalcFicha();
+    this.openSnap('ficha', id, this.fichaRead());
     this.openModal('modal-ficha');
   },
 
@@ -5838,6 +6040,45 @@ const App = {
     return { kg: parseFloat(raw) || 0, ok: raw !== '' };
   },
 
+  /* ---------- Mesma OS aberta em dois aparelhos (v2.5) ----------
+     Ao abrir a tela guarda como a OS estava. Ao salvar, se alguém alterou a OS nesse meio tempo, junta:
+     o que a pessoa não mexeu fica como está agora; retiradas dos dois são somadas; se os dois mudaram
+     o mesmo campo, não grava e pede para conferir. */
+  _open: {},
+  _lists: { retiradas: 'qtyRetiradaKg', rep1Retiradas: 'rep1RetKg', rep2Retiradas: 'rep2RetKg' },
+
+  openSnap(key, id, form) {
+    const os = OS.getById(id);
+    this._open[key] = os ? { id, cur: JSON.stringify(os), form: JSON.parse(JSON.stringify(form)) } : null;
+  },
+
+  openMerge(key, id, form) {
+    const o = this._open[key], os = OS.getById(id);
+    if (!os || !o || o.id !== id || JSON.stringify(os) === o.cur) return { form };
+    const was = JSON.parse(o.cur), out = {}, J = (v) => JSON.stringify(v || ''), clash = [];   // vazio, 0 e false contam como iguais
+    const totals = Object.values(this._lists);
+    const ek = (e) => (parseFloat(e.kg) || 0) + '|' + (e.at || '');
+    Object.keys(form).forEach(k => {
+      if (k === 'id' || k === '_suggested') { out[k] = form[k]; return; }
+      if (totals.includes(k)) return;                // recalculado pela lista
+      if (this._lists[k]) {
+        const tk = this._lists[k], base = (o.form[k] || []).map(ek), mine = form[k] || [];
+        const now = (os[k] || []).length ? os[k] : ((parseFloat(os[tk]) || 0) > 0 ? [{ kg: parseFloat(os[tk]), at: '', by: '', legacy: true }] : []);
+        const added = mine.filter(e => { const i = base.indexOf(ek(e)); if (i >= 0) { base.splice(i, 1); return false; } return true; });
+        const kept = now.filter(e => { const i = base.indexOf(ek(e)); if (i >= 0) { base.splice(i, 1); return false; } return true; });
+        out[k] = kept.concat(added);
+        out[tk] = Math.round(out[k].reduce((s, e) => s + (parseFloat(e.kg) || 0), 0) * 100) / 100;
+        return;
+      }
+      if (J(o.form[k]) === J(form[k])) return;       // a pessoa não mexeu neste campo
+      if (J(os[k]) !== J(was[k]) && J(os[k]) !== J(form[k])) clash.push(k);
+      out[k] = form[k];
+    });
+    return { form: { ...os, ...out }, clash: clash.length > 0 };
+  },
+
+  CLASH_MSG: 'Outra pessoa alterou esta OS enquanto a tela estava aberta. Nada foi salvo: a tela já mostra os dados atuais, confira e lance de novo.',
+
   /* ---------- Iniciar OS (v2.4) ---------- */
   openIniciar(id) {
     const os = OS.getById(id);
@@ -5850,7 +6091,10 @@ const App = {
     $('ini-warn').hidden = true;
     this.retLoad('ini-total', os.retiradas, os.qtyRetiradaKg, () => (paint ? parseFloat(paint.stockKg) || 0 : null));
     this.iniShowTotal();
+    this.openSnap('iniciar', id, { retiradas: this.retGet('ini-total') });
     this.openModal('modal-iniciar');
+    const noPaint = OS.statusProblem({ ...os, status: 'EM PRODUÇÃO', qtyRetiradaKg: 1, retiradas: [] }, 'AGUARDANDO');
+    if (noPaint) { $('ini-warn').textContent = noPaint; $('ini-warn').hidden = false; }
     setTimeout(() => { const el = this._ret['ini-total'].box.querySelector('.ret-new'); if (el) el.focus(); }, 80);
   },
 
@@ -5865,9 +6109,17 @@ const App = {
     if (!os) return;
     const warn = document.getElementById('ini-warn');
     if (!this.retFlush('ini-total')) return;
-    const total = this.retTotal('ini-total');
+    const opened = this._open.iniciar && this._open.iniciar.id === id ? JSON.parse(this._open.iniciar.cur) : os;
+    if (os.status !== opened.status) {
+      this.openFicha(id);
+      this.closeModal('modal-iniciar');
+      this.fichaWarn(`Esta OS já está ${os.status}: outra pessoa mudou agora. Seu peso não foi lançado; confira e some aqui se precisar.`);
+      return;
+    }
+    const merged = this.openMerge('iniciar', id, { retiradas: this.retGet('ini-total') }).form;
+    const total = Math.round(merged.retiradas.reduce((s, e) => s + (parseFloat(e.kg) || 0), 0) * 100) / 100;
     if (total <= 0) { warn.textContent = 'Lance o peso da tinta retirada para iniciar.'; warn.hidden = false; return; }
-    const res = OS.save({ ...os, status: 'EM PRODUÇÃO', retiradas: this.retGet('ini-total'), qtyRetiradaKg: total });
+    const res = OS.save({ ...os, status: 'EM PRODUÇÃO', retiradas: merged.retiradas, qtyRetiradaKg: total });
     if (!res.success) { warn.textContent = res.message || 'Erro ao salvar.'; warn.hidden = false; return; }
     this.closeModal('modal-iniciar');
     this.renderCurrentView();
@@ -6090,20 +6342,9 @@ const App = {
     PrintOS.printHtml(html, true);
   },
 
-  saveFicha(advance) {
-    const id = document.getElementById('ficha-id').value;
-    const os = OS.getById(id);
-    if (!os) return;
-    let status = os.status;
-    if (advance) {
-      if (os.status === 'AGUARDANDO') status = 'EM PRODUÇÃO';
-      else if (os.status === 'EM PRODUÇÃO') status = 'CONCLUÍDO';
-    }
-    if (!this.retFlush('ficha')) return;
+  fichaRead() {
     const sobra = this.sobraGet('ficha-devolvida');
-    const data = {
-      ...os,
-      status,
+    return {
       cleaningManual: document.getElementById('ficha-chk-manual').checked,
       cleaningJateamento: document.getElementById('ficha-chk-jateamento').checked,
       cleaningBanhoQuimico: document.getElementById('ficha-chk-banho').checked,
@@ -6115,6 +6356,26 @@ const App = {
       sobraOk: sobra.ok,
       ...this.repRead('ficha')
     };
+  },
+
+  saveFicha(advance) {
+    const id = document.getElementById('ficha-id').value;
+    const os = OS.getById(id);
+    if (!os) return;
+    let status = os.status;
+    if (advance) {
+      if (os.status === 'AGUARDANDO') status = 'EM PRODUÇÃO';
+      else if (os.status === 'EM PRODUÇÃO') status = 'CONCLUÍDO';
+    }
+    if (!this.retFlush('ficha')) return;
+    const opened = this._open.ficha && this._open.ficha.id === id ? JSON.parse(this._open.ficha.cur) : os;
+    const mg = this.openMerge('ficha', id, this.fichaRead());
+    if (mg.clash || (advance && os.status !== opened.status)) {
+      this.openFicha(id);
+      this.fichaWarn(this.CLASH_MSG);
+      return;
+    }
+    const data = { ...os, ...mg.form, status };
     const prob = OS.statusProblem(OS.applyLists({ ...data }), os.status);
     if (prob) { this.fichaWarn(prob); return; }
     if (status === 'CONCLUÍDO' && os.status !== 'CONCLUÍDO' && !confirm(`Marcar a ${os.osNumber} como CONCLUÍDA?`)) return;
@@ -6339,7 +6600,7 @@ const App = {
           ${(parseFloat(m.qtyKg) || 0).toFixed(2)} kg
         </td>
         <td style="font-size: 0.82rem;">${esc(m.user || '-')}</td>
-        <td style="font-size: 0.8rem; color: #64748b;">${esc(m.notes || (m.osNumber ? 'OS: ' + m.osNumber : ''))}</td>
+        <td style="font-size: 0.8rem; color: #64748b;">${m.nfNumber ? '<strong>NF ' + esc(m.nfNumber) + '</strong> · ' : ''}${esc(m.notes || (m.osNumber ? 'OS: ' + m.osNumber : ''))}</td>
       </tr>
     `).join('');
   },
@@ -6398,15 +6659,92 @@ const App = {
   /* ==========================================================================
      RELATÓRIOS
      ========================================================================== */
+  /* ---------- Extrato por tinta (v2.5) ---------- */
+  openExtrato(paintId) {
+    this._extrato = { id: paintId, group: '' };
+    document.getElementById('extrato-periodo').value = 'tudo';
+    this.renderReports();
+    window.scrollTo(0, 0);
+  },
+
+  closeExtrato() { this._extrato = null; this.renderReports(); },
+
+  extratoRange() {
+    const v = document.getElementById('extrato-periodo').value;
+    const d = new Date(), f = (x) => `${x.getFullYear()}-${Util.pad(x.getMonth() + 1)}-${Util.pad(x.getDate())}`;
+    if (v === 'mes') return [f(new Date(d.getFullYear(), d.getMonth(), 1)), f(new Date(d.getFullYear(), d.getMonth() + 1, 0))];
+    if (v === 'anterior') return [f(new Date(d.getFullYear(), d.getMonth() - 1, 1)), f(new Date(d.getFullYear(), d.getMonth(), 0))];
+    if (v === 'datas') return [document.getElementById('extrato-de').value, document.getElementById('extrato-ate').value];
+    return ['', ''];
+  },
+
+  extratoPeriodoTxt() {
+    const [de, ate] = this.extratoRange();
+    if (!de && !ate) return 'tudo';
+    return [de && 'de ' + Reports.brDate(de), ate && 'até ' + Reports.brDate(ate)].filter(Boolean).join(' ');
+  },
+  extratoGroupTxt() { return { compra: 'Compras', os: 'OS', ajuste: 'Ajustes' }[(this._extrato || {}).group] || ''; },
+  extratoFimTxt() { const ate = this.extratoRange()[1]; return ate && ate < Util.today() ? 'Saldo no fim do período' : 'Saldo atual'; },
+  extratoData() {
+    if (!this._extrato) return null;
+    const [de, ate] = this.extratoRange();
+    return Reports.getPaintLedger(this._extrato.id, de, ate, this._extrato.group);
+  },
+
+  renderExtrato() {
+    const $ = (x) => document.getElementById(x);
+    const L = this.extratoData();
+    if (!L) this._extrato = null;                    // nenhuma tinta aberta (ou foi excluída)
+    $('extrato-panel').hidden = !L;
+    $('relatorio-panel').hidden = !!L;
+    if (!L) return;
+    if (!this._extratoWired) {
+      this._extratoWired = true;
+      $('extrato-chips').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-g]');
+        if (b) { this._extrato.group = b.dataset.g; this.renderExtrato(); }
+      });
+      ['extrato-periodo', 'extrato-de', 'extrato-ate'].forEach(x => $(x).addEventListener('change', () => this.renderExtrato()));
+      $('extrato-body').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-os]');
+        if (b) this.openFicha(b.dataset.os);
+      });
+    }
+    const K = (v) => Reports.brKg(v);
+    $('extrato-title').textContent = `${L.paint.code || ''} · ${L.paint.name || ''}`;
+    $('extrato-datas').hidden = $('extrato-periodo').value !== 'datas';
+    $('extrato-chips').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.g === this._extrato.group)));
+    const card = (t, v, c) => `<div class="ext-card">${t}<b class="${c || ''}">${v} kg</b></div>`;
+    $('extrato-cards').innerHTML = card('Saldo inicial', K(L.opening)) + card('Comprado', (L.bought ? '+ ' : '') + K(L.bought), 'in') +
+      card('Usado em OS', (L.used > 0 ? '− ' : '') + K(L.used), 'out') +
+      (L.adjust ? card('Ajustes e saídas avulsas', (L.adjust > 0 ? '+ ' : '') + K(L.adjust)) : '') +
+      card(this.extratoFimTxt(), K(L.closing), L.closing < 0 ? 'out' : '');
+    $('extrato-body').innerHTML = L.rows.map(r => `
+      <tr>
+        <td style="white-space: nowrap;">${esc(Reports.brDate(r.date))}</td>
+        <td><strong>${esc(r.label)}</strong>${r.notes ? `<div class="ext-note">${esc(r.notes)}</div>` : ''}</td>
+        <td>${r.osId ? `<button type="button" class="ext-link" data-os="${esc(r.osId)}">${esc(r.ref)}</button>` : esc(r.ref || '-')}</td>
+        <td>${esc(r.user || '-')}</td>
+        <td class="ext-num ext-in${r.inKg ? '' : ' ext-empty'}">${r.inKg ? '+ ' + K(r.inKg) : ''}</td>
+        <td class="ext-num ext-out${r.outKg ? '' : ' ext-empty'}">${r.outKg ? '− ' + K(r.outKg) : ''}</td>
+        <td class="ext-num"><strong>${K(r.balance)}</strong></td>
+      </tr>`).join('') || `<tr><td colspan="7" class="empty-state"><h4>${L.total ? 'Nada deste tipo no período' : 'Nenhuma movimentação no período'}</h4></td></tr>`;
+  },
+
   renderReports() {
+    this.renderExtrato();
     const data = Reports.getRealStockData();
     const tbody = document.getElementById('report-stock-table-body');
     if (!tbody) return;
+    if (!tbody.dataset.wired) {
+      tbody.dataset.wired = '1';
+      tbody.addEventListener('click', (e) => { const tr = e.target.closest('tr[data-paint]'); if (tr) this.openExtrato(tr.dataset.paint); });
+    }
 
     tbody.innerHTML = data.map(item => `
-      <tr class="${item.isLowStock ? 'tr-critical-stock' : ''}">
+      <tr class="${item.isLowStock ? 'tr-critical-stock' : ''}" data-paint="${esc(item.id)}">
         <td><strong style="font-family: var(--font-mono);">${esc(item.code)}</strong></td>
-        <td><strong>${esc(item.name)}</strong></td>
+        <td><button type="button" class="ext-link" title="Ver entradas e saídas">${esc(item.name)}</button></td>
         <td>${esc(item.type)} (${esc(item.finish)})</td>
         <td style="font-family: var(--font-mono);">${esc(item.batch || '-')}</td>
         <td style="font-family: var(--font-mono); font-weight: 800; font-size: 1.05rem; text-align: right; color: ${item.isLowStock ? '#dc2626' : '#0f172a'};">
@@ -6570,6 +6908,39 @@ const App = {
     this.showToast('Dados da empresa salvos. Já valem para as próximas impressões.', 'success');
   },
 
+  osFormRead() {
+    const clientSelect = document.getElementById('os-form-client');
+    const paintSelect = document.getElementById('os-form-paint');
+    const sobraF = this.sobraGet('os-form-devolvida');
+
+    return {
+      id: document.getElementById('os-form-id').value || undefined,
+      osNumber: document.getElementById('os-form-number').value.trim(),
+      _suggested: document.getElementById('os-form-number').dataset.suggested || '',
+      nfNumber: document.getElementById('os-form-nf').value,
+      clientId: clientSelect.value,
+      clientName: (Clients.getById(clientSelect.value) || {}).name || '',
+      paintId: paintSelect.value,
+      paintName: (Inventory.getById(paintSelect.value) || {}).name || '',
+      entryDate: document.getElementById('os-form-date').value,
+      status: document.getElementById('os-form-status').value,
+      cureTempC: parseInt(document.getElementById('os-form-temp').value, 10) || 200,
+      cureTimeMin: parseInt(document.getElementById('os-form-time').value, 10) || 15,
+      cleaningManual: document.getElementById('chk-limpeza-manual').checked,
+      cleaningJateamento: document.getElementById('chk-limpeza-jateamento').checked,
+      cleaningBanhoQuimico: document.getElementById('chk-limpeza-banho').checked,
+      cleaningColaborador: document.getElementById('os-form-colaborador').value,
+      cleaningDateTime: document.getElementById('os-form-datetime-limpeza').value,
+      qtyRetiradaKg: this.retTotal('os-form-retirada'),
+      retiradas: this.retGet('os-form-retirada'),
+      qtyDevolvidaKg: sobraF.kg,
+      sobraOk: sobraF.ok,
+      ...this.repRead('osf'),
+      qtyPecas: Math.max(0, Math.min(999, parseInt(document.getElementById('os-form-pecas').value, 10) || 0)),
+      notes: document.getElementById('os-form-notes').value
+    };
+  },
+
   osfStock() {
     const p = Inventory.getById(document.getElementById('os-form-paint').value);
     return p ? parseFloat(p.stockKg) || 0 : null;
@@ -6641,6 +7012,7 @@ const App = {
     this.calcOSForm();
     
     document.getElementById('os-form-notes').value = order.notes || '';
+    this.openSnap('osf', id, this.osFormRead());
 
     this.openModal('modal-os-form');
   },
@@ -6682,6 +7054,7 @@ const App = {
     this.sobraSet('apontamento-devolvida', order.qtyDevolvidaKg, order.sobraOk);
     
     this.recalcApontamentoLiquido();
+    this.openSnap('balanca', orderId, this.balancaRead());
     this.openModal('modal-apontamento-rapido');
   },
 
@@ -6692,14 +7065,19 @@ const App = {
     document.getElementById('apontamento-liquido-display').textContent = `${liq.toFixed(2)} kg`;
   },
 
+  balancaRead() {
+    const sob = this.sobraGet('apontamento-devolvida');
+    return { qtyRetiradaKg: this.retTotal('apontamento-retirada'), retiradas: this.retGet('apontamento-retirada'), qtyDevolvidaKg: sob.kg, sobraOk: sob.ok };
+  },
+
   saveApontamentoRapido() {
     const id = document.getElementById('apontamento-os-id').value;
     if (!this.retFlush('apontamento')) return;
-    const ret = this.retTotal('apontamento-retirada');
-    const sob = this.sobraGet('apontamento-devolvida');
-    const dev = sob.kg;
+    const mg = this.openMerge('balanca', id, this.balancaRead());
+    if (mg.clash) { this.openApontamentoModal(id); this.showToast(this.CLASH_MSG, 'warning'); return; }
+    const f = mg.form;
 
-    const result = OS.apontarConsumo(id, ret, dev, { retiradas: this.retGet('apontamento-retirada'), sobraOk: sob.ok });
+    const result = OS.apontarConsumo(id, f.qtyRetiradaKg, f.qtyDevolvidaKg, { retiradas: f.retiradas, sobraOk: f.sobraOk });
     if (result.success) {
       this.closeModal('modal-apontamento-rapido');
       this.renderCurrentView();
@@ -6723,6 +7101,8 @@ const App = {
 
     document.getElementById('mov-qty').value = '';
     document.getElementById('mov-notes').value = '';
+    document.getElementById('mov-nf').value = '';
+    document.getElementById('mov-nf-group').hidden = document.getElementById('mov-type-select').value !== 'ENTRADA';
     this.openModal('modal-stock-movement');
   },
 
@@ -6731,10 +7111,10 @@ const App = {
 
     const paintId = document.getElementById('mov-paint-select').value;
     const type = document.getElementById('mov-type-select').value;
-    const qty = parseFloat(document.getElementById('mov-qty').value) || 0;
+    const qty = parseFloat(document.getElementById('mov-qty').value);   // vazio = inválido (0 só vale no ajuste)
     const notes = document.getElementById('mov-notes').value;
 
-    const res = Inventory.addManualMovement(type, paintId, qty, notes);
+    const res = Inventory.addManualMovement(type, paintId, qty, notes, document.getElementById('mov-nf').value);
     if (res.success) {
       this.closeModal('modal-stock-movement');
       this.renderCurrentView();
@@ -6803,6 +7183,7 @@ const App = {
     document.getElementById('paint-form-brand').value = paint.brand || '';
     document.getElementById('paint-form-batch').value = paint.batch || '';
     document.getElementById('paint-form-stock').value = (parseFloat(paint.stockKg) || 0).toFixed(2);
+    document.getElementById('paint-form-stock').dataset.opened = document.getElementById('paint-form-stock').value;
     document.getElementById('paint-form-minstock').value = (parseFloat(paint.minStockKg) || 10).toFixed(2);
     document.getElementById('paint-form-temp').value = paint.defaultTempC || 200;
     document.getElementById('paint-form-time').value = paint.defaultTimeMin || 15;
@@ -6873,37 +7254,14 @@ const App = {
     if (formOS) {
       formOS.addEventListener('submit', (e) => {
         e.preventDefault();
-        const clientSelect = document.getElementById('os-form-client');
-        const paintSelect = document.getElementById('os-form-paint');
         if (!this.retFlush('os')) return;
-        const sobraF = this.sobraGet('os-form-devolvida');
-
-        const osData = {
-          id: document.getElementById('os-form-id').value || undefined,
-          osNumber: document.getElementById('os-form-number').value.trim(),
-          _suggested: document.getElementById('os-form-number').dataset.suggested || '',
-          nfNumber: document.getElementById('os-form-nf').value,
-          clientId: clientSelect.value,
-          clientName: (Clients.getById(clientSelect.value) || {}).name || '',
-          paintId: paintSelect.value,
-          paintName: (Inventory.getById(paintSelect.value) || {}).name || '',
-          entryDate: document.getElementById('os-form-date').value,
-          status: document.getElementById('os-form-status').value,
-          cureTempC: parseInt(document.getElementById('os-form-temp').value, 10) || 200,
-          cureTimeMin: parseInt(document.getElementById('os-form-time').value, 10) || 15,
-          cleaningManual: document.getElementById('chk-limpeza-manual').checked,
-          cleaningJateamento: document.getElementById('chk-limpeza-jateamento').checked,
-          cleaningBanhoQuimico: document.getElementById('chk-limpeza-banho').checked,
-          cleaningColaborador: document.getElementById('os-form-colaborador').value,
-          cleaningDateTime: document.getElementById('os-form-datetime-limpeza').value,
-          qtyRetiradaKg: this.retTotal('os-form-retirada'),
-          retiradas: this.retGet('os-form-retirada'),
-          qtyDevolvidaKg: sobraF.kg,
-          sobraOk: sobraF.ok,
-          ...this.repRead('osf'),
-          qtyPecas: Math.max(0, Math.min(999, parseInt(document.getElementById('os-form-pecas').value, 10) || 0)),
-          notes: document.getElementById('os-form-notes').value
-        };
+        let osData = this.osFormRead();
+        const isEdit = !!osData.id;
+        if (isEdit) {
+          const mg = this.openMerge('osf', osData.id, osData);
+          if (mg.clash) { this.openEditOSModal(osData.id); this.showToast(this.CLASH_MSG, 'warning'); return; }
+          osData = mg.form;
+        }
         const isNew = !osData.id;
 
         const res = OS.save(osData);
@@ -6963,6 +7321,10 @@ const App = {
           defaultTempC: parseInt(document.getElementById('paint-form-temp').value, 10) || 200,
           defaultTimeMin: parseInt(document.getElementById('paint-form-time').value, 10) || 15
         };
+
+        // v2.5: saldo não mexido na tela não é regravado (uma OS pode ter baixado a tinta nesse meio tempo)
+        const stockEl = document.getElementById('paint-form-stock');
+        if (paintData.id && (parseFloat(stockEl.value) || 0) === (parseFloat(stockEl.dataset.opened) || 0)) delete paintData.stockKg;
 
         const res = Inventory.save(paintData);
         if (res.success) {
